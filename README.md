@@ -8,7 +8,7 @@
 
 **The notch of your MacBook, finally doing something useful.**
 
-Live Notch turns the black gap at the top of the screen into a small island. It shows the music that plays, the volume and the brightness, the battery, your next event and what your Claude Code sessions are busy with. When there is nothing to say, it stays out of the way.
+Live Notch turns the black gap at the top of the screen into a small island. It shows the music that plays, the volume and the brightness, the battery, your next event and what your Claude Code and Codex sessions are busy with. When there is nothing to say, it stays out of the way.
 
 [![Build](https://github.com/dronchik123124/LiveNotch/actions/workflows/build.yml/badge.svg)](https://github.com/dronchik123124/LiveNotch/actions/workflows/build.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
@@ -32,7 +32,7 @@ Live Notch puts them where your eyes already pass. It is a native app written in
 <table>
   <tr>
     <td width="50%" valign="top"><img src="Art/screenshots/en/music.png" alt="The open card with a track, a slider and buttons"><br><b>Music.</b> The cover and a small wave beside the camera, and the name of each new track for a moment. The card has a slider, the usual buttons, a list of sound outputs and one more button of your choice: favorite, copy a link, shuffle or repeat.</td>
-    <td width="50%" valign="top"><img src="Art/screenshots/en/agents.png" alt="The card with three sessions of Claude Code"><br><b>Agent Sessions.</b> A pixel character shows what your Claude Code sessions are doing and calls you when one of them needs permission. <a href="#agent-sessions">More below</a>.</td>
+    <td width="50%" valign="top"><img src="Art/screenshots/en/agents.png" alt="The card with sessions of Claude Code and Codex and the limits under them"><br><b>Agent Sessions.</b> A pixel character shows what your Claude Code and Codex sessions are doing and calls you when one of them needs permission. <a href="#agent-sessions">More below</a>.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="Art/screenshots/en/volume.png" alt="The volume bar beside the camera"><br><b>Volume, brightness, keyboard light.</b> Indicators in the notch, with your own style and colors. They can appear next to the ones from macOS or replace them.</td>
@@ -40,11 +40,15 @@ Live Notch puts them where your eyes already pass. It is a native app written in
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="Art/screenshots/en/airpods.png" alt="AirPods Pro with the charge of each earbud and the case"><br><b>Devices.</b> Headphones, speakers, keyboards, mice, trackpads and game controllers turn around in the notch when they connect, disconnect or run low.</td>
-    <td width="50%" valign="top"><img src="Art/screenshots/en/agents-permission.png" alt="A session asks for permission"><br><b>Requests.</b> When Claude needs your permission, the island grows for a moment and says which session it is.</td>
+    <td width="50%" valign="top"><img src="Art/screenshots/en/agents-permission.png" alt="A session asks for permission"><br><b>Requests.</b> When a session needs your permission, the island grows for a moment and says which session it is.</td>
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="Art/screenshots/en/calendar.png" alt="The next event with a Join button"><br><b>Calendar.</b> The next event with a countdown, and a Join button when it has a link to a call.</td>
     <td width="50%" valign="top"><img src="Art/screenshots/en/duo.png" alt="Music on the left and the next event on the right"><br><b>Duo.</b> Music on the left, the next event on the right, in one card.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="Art/screenshots/en/codex.png" alt="A Codex session with its own character asks for permission"><br><b>Codex.</b> It has a character of its own, so you can tell at a glance who is calling.</td>
+    <td width="50%" valign="top"><img src="Art/screenshots/en/limits.png" alt="The limits of Claude and Codex under a session"><br><b>Limits.</b> How much of the five hours and of the week is used up, for Claude Code and for Codex.</td>
   </tr>
 </table>
 
@@ -91,20 +95,20 @@ The warning appears because Apple checks apps only for developers with a paid ac
 Every release shows the SHA-256 of its image. Compare it with the one of your file:
 
 ```sh
-shasum -a 256 ~/Downloads/LiveNotch-1.0.0.dmg
+shasum -a 256 ~/Downloads/LiveNotch-1.1.0.dmg
 ```
 
 The warning comes from a mark that the browser puts on a download, and everything copied from the image gets the same mark. After you have checked the SHA-256, you can take the mark off, but only before you open the image:
 
 ```sh
-xattr -d com.apple.quarantine ~/Downloads/LiveNotch-1.0.0.dmg
+xattr -d com.apple.quarantine ~/Downloads/LiveNotch-1.1.0.dmg
 ```
 
 </details>
 
-**New versions.** Live Notch can ask GitHub once a day whether there is a newer version. This is off until you turn it on, in the introduction or on the About page. To update, quit Live Notch, drag the new one to Applications and choose Replace. The settings and the permissions stay, and macOS stops the first launch once more.
+**New versions.** Once a day Live Notch asks GitHub whether there is a newer version. A dot in the settings and the menu then say so. You can turn this off in the introduction or on the About page. To update, quit Live Notch, drag the new one to Applications and choose Replace. The settings and the permissions stay, and macOS stops the first launch once more.
 
-**To remove it,** press Disconnect on the Agent Sessions page if you have connected it, turn off Launch at login, quit Live Notch and move it to the Trash.
+**To remove it,** press Disconnect on the Agent Sessions page for everything you have connected, turn off Launch at login, quit Live Notch and move it to the Trash.
 
 ## Gestures
 
@@ -126,20 +130,24 @@ The small notch with eyes in the menu bar opens the same menu. If the menu bar i
 
 ## Agent Sessions
 
-Live Notch shows the status of Claude Code sessions, both in the terminal and in the desktop app. The character turns pages while Claude reads, writes with a pencil while it edits and types on a keyboard while a command runs. Up to three small characters stand for subagents.
+Live Notch shows the status of Claude Code and Codex sessions, both in the terminal and in the desktop apps. The character turns pages while a session reads, writes with a pencil while it edits and types on a keyboard while a command runs. Up to three small characters stand for subagents.
 
 - When a session needs permission, the island pulses and shows the name of the project.
 - The card lists your sessions with the time each has been working and the step of its plan. Click one to bring its app to the front.
 - A finished session leaves the island after ten seconds and stays in the card for a while. If you were away, it waits until you are back. Both times can be changed.
-- **Preview in the island** plays every state with sample sessions, even before you connect anything.
+- The limits of your plans, the five hours and the week, stand under the sessions in the card and on the Agent Sessions page with the time they reset. They turn orange and then red when little is left.
 
-**To turn it on,** open the Agent Sessions page in the settings and press Connect. You see exactly what will be added to `~/.claude/settings.json` before anything changes, and a copy of the old file is kept in `~/Library/Application Support/LiveNotch/Backups`. Your own hooks stay as they are. If Live Notch cannot read the file, it leaves it alone.
+<p align="center"><img src="Art/screenshots/en/agents-settings.png" alt="The Agent Sessions page: both programs are connected, and the limits of both are below" width="620"></p>
 
-**How it works.** The hooks start a tiny helper, `livenotch-hook`, which passes the event to Live Notch and quits. It never answers Claude Code and gives itself half a second at most. When Live Notch is not running, nothing happens.
+**To turn it on,** open the Agent Sessions page in the settings and press Connect beside Claude Code, Codex or both. You see exactly what will be added to `~/.claude/settings.json` or `~/.codex/hooks.json` before anything changes, and a copy of the old file is kept in `~/Library/Application Support/LiveNotch/Backups`. Your own hooks stay as they are. If Live Notch cannot read the file, it leaves it alone.
+
+**One more step for Codex.** Codex runs new hooks only after you trust them. In the ChatGPT app open Settings > Hooks, in the terminal type `/hooks`. Until then Live Notch hears nothing and tells you so on the same page.
+
+**How it works.** The hooks start a tiny helper, `livenotch-hook`, which passes the event to Live Notch and quits. It never answers Claude Code or Codex and gives itself half a second at most. When Live Notch is not running, nothing happens.
 
 **Before you delete Live Notch,** press Disconnect. It takes the hooks and the helper away again.
 
-You can [draw your own character](Art/README.md): it needs a picture and a short description, no code. A preview of Codex is in the list too, but its sessions are not connected yet.
+You can [draw your own character](Art/README.md): it needs a picture and a short description, no code. Claude Code and Codex can each have a different one.
 
 ## Permissions
 
@@ -154,9 +162,11 @@ Live Notch works without any permissions. macOS asks for one only when you turn 
 
 ## Privacy
 
-No accounts, no analytics, no telemetry. Live Notch goes online in two cases only: to ask GitHub for the number of the newest version, if you turn that on or press Check, and to download a cover from Spotify's servers when it talks to Spotify directly. GitHub gets nothing about you or your Mac, except what every website sees.
+No accounts, no analytics, no telemetry. Live Notch goes online in two cases only: to ask GitHub for the number of the newest version, once a day unless you turn that off, and to download a cover from Spotify's servers when it talks to Spotify directly. GitHub gets nothing about you or your Mac, except what every website sees.
 
-For Agent Sessions the helper passes on the kind of event, the name of the project folder, the name of the tool, the step of the plan, the app the session runs in and a few technical marks, such as the number of the process. Claude Code also hands it your prompts, commands and file contents. The helper drops them at once: they are not sent to Live Notch, not saved and not logged. The names stay in memory and are gone when Live Notch quits.
+For Agent Sessions the helper passes on the kind of event, the name of the project folder, the name of the tool, the step of the plan, the app the session runs in and a few technical marks, such as the number of the process. Claude Code and Codex also hand it your prompts, commands and file contents. The helper drops them at once: they are not sent to Live Notch, not saved and not logged. The names stay in memory and are gone when Live Notch quits.
+
+For the limits Live Notch runs the Claude Code and Codex that you have installed and asks them, at most once in a few minutes while you work. They look the numbers up online with their own accounts. It costs no tokens, and Live Notch never sees your keys. You can turn this off.
 
 ## Known limits
 
@@ -165,7 +175,8 @@ For Agent Sessions the helper passes on the kind of event, the name of the proje
 - **Focus.** The settings have a page for Focus, but macOS does not tell a self-signed app when a Focus turns on. Until there is a build with an Apple certificate, expect nothing from it.
 - **Devices and battery.** macOS has its own warnings for a low battery and for AirPods, and no app can turn them off, so you may see both. Device notices have been tried mostly with made-up devices. On older Macs, where the speaker and the jack are one sound device, wired headphones are not noticed.
 - **Mute key.** While an app records sound, the mute key stays with macOS, because it may mute the microphone.
-- **Agent Sessions.** A session appears with its next event, so after Live Notch starts it may take a moment. A click brings the app to the front, but not the exact tab. A search through files often looks like a command, because that is how Claude Code reports it. You cannot answer a permission request from the island.
+- **Agent Sessions.** A session appears with its next event, so after Live Notch starts it may take a moment. A click brings the app to the front, but not the exact tab. A search through files often looks like a command, because that is how Claude Code and Codex report it. You cannot answer a permission request from the island. If Codex reviews permissions by itself, the island may still call you.
+- **Limits.** They need a subscription, Claude Code 2.1.357 or newer and a sign-in in its terminal version. Claude Code has no official way to hand the numbers to another app, so an update may break this.
 
 ## Build from source
 
@@ -205,7 +216,6 @@ The build is signed ad-hoc by default, so no Apple account is needed. macOS may 
 
 - Focus notices that work in every build
 - The player on the lock screen
-- Codex in Agent Sessions
 
 ## Contributing
 
@@ -219,4 +229,4 @@ Copyright (C) 2026 dronchik. Live Notch is free software under the [GNU General 
 
 Software and pictures by other people are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Live Notch is an independent project, not affiliated with or endorsed by Anthropic or Apple.
+Live Notch is an independent project, not affiliated with or endorsed by Anthropic, OpenAI or Apple.
