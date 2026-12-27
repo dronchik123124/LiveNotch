@@ -2,6 +2,12 @@
 
 Every version that can be downloaded, the newest first. The numbers follow [semantic versioning](https://semver.org).
 
+## 1.2.0 - 2026-12-27
+
+- **Updates with one click.** The island tells about a new version. Press Update, and Live Notch downloads it, checks the signature, takes its place and starts again. Update to 1.2.0 by hand once more, from then on it works by itself.
+- A session that waits for something in the background is not shown as done any more.
+- A session in the Claude app that ends with a question says so.
+
 ## 1.1.0 - 2026-12-27
 
 - **Codex in Agent Sessions,** from the ChatGPT app and from the terminal, with a character of its own. Sessions of Claude Code and Codex share one card.
