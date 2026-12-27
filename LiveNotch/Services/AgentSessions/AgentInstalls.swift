@@ -13,6 +13,27 @@ enum AgentInstalls {
         }
     }
 
+    /// The copy to ask about the limits: a command or the one inside the Claude app.
+    static func newestClaude(from first: AgentVersion, home: URL = .homeDirectory) -> URL? {
+        let found = commands("claude", home: home).map { ($0, version(of: $0, package: "@anthropic-ai/claude-code")) }
+            + desktopCopies(home: home).flatMap(contents).map { ($0.appending(path: "Contents/MacOS/claude"), bundleVersion(of: $0)) }
+        return found.compactMap { command, version in version.map { (command, $0) } }
+            .filter { $0.1 >= first && FileManager.default.isExecutableFile(atPath: $0.0.path(percentEncoded: false)) }
+            .max { $0.1 < $1.1 }?.0
+    }
+
+    /// The copy inside the ChatGPT app comes first, because it is always up to date.
+    static func codex(home: URL = .homeDirectory) -> URL? {
+        let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.openai.codex")?.appending(path: "Contents/Resources")
+        let copies = ["codex-cli/CodexCLI.app/Contents/MacOS/codex", "codex"].compactMap { app?.appending(path: $0) }
+        return (copies.filter { isProgram($0) } + commands("codex", home: home)).first
+    }
+
+    /// A folder can be entered, so it counts as executable too.
+    private static func isProgram(_ file: URL) -> Bool {
+        (try? file.resourceValues(forKeys: [.isRegularFileKey, .isExecutableKey])).map { $0.isRegularFile == true && $0.isExecutable == true } ?? false
+    }
+
     private static func commands(_ name: String, home: URL) -> [URL] {
         let folders = [
             home.appending(path: ".local/bin"), home.appending(path: ".claude/local"), home.appending(path: ".npm-global/bin"),
@@ -46,12 +67,15 @@ enum AgentInstalls {
 
     /// The desktop app keeps a copy of its own and updates it by itself, so only the newest one runs.
     private static func desktop(home: URL) -> [AgentVersion] {
-        let support = home.appending(path: "Library/Application Support/Claude")
-        let copies = contents(of: support.appending(path: "claude-code")) + contents(of: support.appending(path: "claude-code-fixed"))
-        let versions = copies.flatMap { copy in
+        let versions = desktopCopies(home: home).flatMap { copy in
             [AgentVersion(in: copy.lastPathComponent)] + contents(of: copy).map(bundleVersion)
         }
         return [versions.compactMap(\.self).max()].compactMap(\.self)
+    }
+
+    private static func desktopCopies(home: URL) -> [URL] {
+        let support = home.appending(path: "Library/Application Support/Claude")
+        return contents(of: support.appending(path: "claude-code")) + contents(of: support.appending(path: "claude-code-fixed"))
     }
 
     private static func bundleVersion(of app: URL) -> AgentVersion? {

@@ -11,6 +11,14 @@ public enum AgentProgram: String, CaseIterable, Codable, Sendable {
         }
     }
 
+    /// For the places where every letter counts.
+    public var shortName: String {
+        switch self {
+        case .claude: "Claude"
+        case .codex: "Codex"
+        }
+    }
+
     /// The place of its hooks, counted from the home folder.
     public var folder: String {
         switch self {

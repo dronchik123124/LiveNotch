@@ -77,6 +77,15 @@ final class DebugRemote {
         case "player": player?.run(word, number: words.dropFirst(2).first.flatMap(Double.init))
         case "mouse": center.islands.first?.playMouse(words.dropFirst().compactMap(Double.init))
         case "hooks": changeHooks(word, of: words.dropFirst(2).first == "codex" ? agents.connections.codex : agents.connections.claude)
+        // limits claude 42 91: the five hours and the week, limits claude: nothing is known
+        case "limits": AgentProgram(rawValue: word).map { program in
+            let used = words.dropFirst(2).compactMap { Int($0) }
+            let ends = Date.now.timeIntervalSince1970
+            agents.model.limits[program] = used.count < 2 ? nil : AgentLimits(
+                hours: .init(used: used[0], resetsAt: ends + 7800), week: .init(used: used[1], resetsAt: ends + 300_000)
+            )
+            center.send(.agentLimits(agents.model.limited.count))
+        }
         case "agents": settings.preferences.agents.isOn = word != "off"
         // away 300: nobody has touched the Mac for five minutes. away 0 is a touch, away off believes the Mac again
         case "away": agents.pretend(absence: number)

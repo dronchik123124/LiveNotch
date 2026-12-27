@@ -84,6 +84,23 @@ struct IslandLayoutTests {
         }
     }
 
+    @Test func theLimitsGetTheirOwnLinesUnderTheSessions() {
+        let open: [IslandEvent] = [.activityStarted(.agentSessions), .clicked]
+        for rows in 1...3 {
+            let plain = Self.layout(open + [.agentRows(rows)]), one = Self.layout(open + [.agentRows(rows), .agentLimits(1)])
+            let two = Self.layout(open + [.agentLimits(2), .agentRows(rows)])
+            #expect(one.contentFrame.height > plain.contentFrame.height)
+            #expect(two.contentFrame.height == one.contentFrame.height + IslandLayout.limitHeight)
+            #expect(two.contentFrame.width >= plain.contentFrame.width)
+            #expect(two.contentFrame.height <= IslandLayout.largestCard.height)
+            #expect(two == Self.layout(open + [.agentRows(rows), .agentLimits(9)]))
+            #expect(plain == Self.layout(open + [.agentRows(rows), .agentLimits(1), .agentLimits(0)]))
+            let notice = Self.layout(open + [.agentRows(rows), .agentLimits(2), .overlay(.alert(.device), seconds: 1)])
+            #expect(notice.contour.bottom < IslandLayout.canvas.height - 50)
+        }
+        #expect(Self.layout([.clicked, .agentLimits(2)]) == Self.layout([.clicked]))
+    }
+
     @Test func contentStaysInPlaceUnderThePointerAndClearOfTheCamera() {
         for events in [[.activityStarted(.nowPlaying)], [Self.volume]] as [[IslandEvent]] {
             #expect(Self.layout(events).contentFrame == Self.layout(events + [.pointerEntered]).contentFrame)

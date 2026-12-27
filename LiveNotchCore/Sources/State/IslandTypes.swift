@@ -146,6 +146,8 @@ public enum IslandEvent: Equatable, Sendable {
     case contentChanged(ActivityKind, isThere: Bool)
     case pagePicked(CardPage)
     case agentRows(Int)
+    /// How many programs tell their limits under the sessions.
+    case agentLimits(Int)
     case attentionRequested
     case attentionResolved
     case overlay(Overlay, seconds: Double)

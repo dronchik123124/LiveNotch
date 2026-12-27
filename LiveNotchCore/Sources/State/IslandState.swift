@@ -33,6 +33,7 @@ public struct IslandState: Equatable, Sendable {
     var overlaySeconds = 0.0
     var isPreview = false
     var agentRows = 1
+    var agentLimits = 0
     public internal(set) var canReopen = false
 
     struct Waiting: Equatable, Sendable {
@@ -45,6 +46,7 @@ public struct IslandState: Equatable, Sendable {
     /// An island that takes over from another one or joins it on a new screen. What was dismissed or chosen there stays so.
     public init(after other: IslandState) {
         agentRows = other.agentRows
+        agentLimits = other.agentLimits
         activities = other.activities
         tucked = other.tucked
         chosen = other.chosen
@@ -123,7 +125,7 @@ public struct IslandState: Equatable, Sendable {
             handlePointer(event, rules: rules)
         case .swiped(let direction):
             swipe(direction, rules: rules)
-        case .activityStarted, .activityChanged, .activityEnded, .contentChanged, .agentRows, .attentionRequested, .attentionResolved:
+        case .activityStarted, .activityChanged, .activityEnded, .contentChanged, .agentRows, .agentLimits, .attentionRequested, .attentionResolved:
             handleActivity(event, rules: rules)
         case .overlay(let overlay, let seconds):
             show(overlay, seconds: seconds)

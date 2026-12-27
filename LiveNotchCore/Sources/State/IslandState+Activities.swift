@@ -34,6 +34,10 @@ extension IslandState {
             agentRows = min(3, max(1, count))
             return []
 
+        case .agentLimits(let count):
+            agentLimits = min(AgentProgram.allCases.count, max(0, count))
+            return []
+
         case .attentionRequested:
             guard activities.contains(.agentSessions) else { return [] }
             tucked.remove(.agentSessions)

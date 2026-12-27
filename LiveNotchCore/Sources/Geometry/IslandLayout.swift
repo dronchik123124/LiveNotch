@@ -31,6 +31,8 @@ public struct IslandLayout: Equatable, Sendable {
     static let capsuleMiddle: CGFloat = 46
     static let cardRadius: CGFloat = 30
     static let rowHeight: CGFloat = 38
+    /// One line with the limits of a program.
+    public static let limitHeight: CGFloat = 18
     /// A touch inside the outline of the hardware, whose corners measure 5 and 10.25 points.
     static let restingRadii = (top: CGFloat(4.5), bottom: CGFloat(10.6))
 
@@ -75,7 +77,7 @@ public struct IslandLayout: Equatable, Sendable {
             bottomRadius = 20
             content = state.overlay?.isPeek != true ? .overlay : state.compactActivity == nil ? .none : .compact
         case .expanded:
-            let card = Self.cardSize(for: state.cardPage ?? .clock, agentRows: state.agentRows)
+            let card = Self.cardSize(for: state.cardPage ?? .clock, agentRows: state.agentRows, agentLimits: state.agentLimits)
             width = state.overlay?.isAlert == true ? max(card.width, Self.noticeWidth) : card.width
             height = card.height + (isCapsule ? 0 : rest.height)
             topRadius = 12
@@ -124,7 +126,7 @@ public struct IslandLayout: Equatable, Sendable {
         )
     }
 
-    static let largestCard = CGSize(width: 480, height: 150)
+    static let largestCard = CGSize(width: 480, height: 176)
 
     /// Where the pages of the card lie. It is the same for all of them, so nothing jumps when they turn.
     public var pagesFrame: CGRect {
@@ -132,19 +134,28 @@ public struct IslandLayout: Equatable, Sendable {
     }
 
     /// Size of the card below the camera, so the content never has to know about the notch.
-    public static func cardSize(for page: CardPage, agentRows: Int = 1) -> CGSize {
+    public static func cardSize(for page: CardPage, agentRows: Int = 1, agentLimits: Int = 0) -> CGSize {
         switch page {
         case .clock: CGSize(width: 340, height: 92)
         case .activity(.nowPlaying): CGSize(width: 380, height: 150)
         case .activity(.agentSessions):
-            switch agentRows {
-            case ...1: CGSize(width: 296, height: 68)
-            case 2: CGSize(width: 332, height: 96)
-            default: CGSize(width: 360, height: 134)
-            }
+            sessionsSize(rows: agentRows, limits: agentLimits)
         case .activity(.calendar): CGSize(width: 360, height: 116)
         case .duo: CGSize(width: 480, height: 124)
         }
+    }
+
+    private static func sessionsSize(rows: Int, limits: Int) -> CGSize {
+        var size = switch rows {
+        case ...1: CGSize(width: 296, height: 68)
+        case 2: CGSize(width: 332, height: 96)
+        default: CGSize(width: 360, height: 134)
+        }
+        if limits > 0 {
+            size.width = max(size.width, 332)
+            size.height += CGFloat(limits) * limitHeight + 6
+        }
+        return size
     }
 
     /// The same layout pulled by the fingers.

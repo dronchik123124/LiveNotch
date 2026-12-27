@@ -11,6 +11,28 @@ struct AgentCard: View {
         case 2: 60
         default: 72
         }
+        VStack(spacing: 6) {
+            sessions(side: side)
+            if !agents.limited.isEmpty { limits }
+        }
+        .padding(.bottom, 4)
+        .padding(.leading, 18)
+        .padding(.trailing, 22)
+    }
+
+    private var limits: some View {
+        TimelineView(.everyMinute) { timeline in
+            VStack(spacing: 0) {
+                ForEach(agents.limited, id: \.self) { program in
+                    if let limits = agents.limits[program] {
+                        LimitLine(program: program, limits: limits.current(at: timeline.date.timeIntervalSince1970))
+                    }
+                }
+            }
+        }
+    }
+
+    private func sessions(side: CGFloat) -> some View {
         HStack(spacing: 10) {
             if let lead = agents.lead {
                 VStack(spacing: 2) {
@@ -32,9 +54,6 @@ struct AgentCard: View {
                 }
             }
         }
-        .padding(.bottom, 4)
-        .padding(.leading, 18)
-        .padding(.trailing, 22)
     }
 
     private func rows(at date: Date) -> some View {

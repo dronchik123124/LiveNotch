@@ -17,6 +17,16 @@
     "%@" : {
       "shouldTranslate" : false
     },
+    "%@ did not tell its limits. It has to be up to date and signed in with a subscription." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ не каже про свої ліміти. Потрібна свіжа версія і вхід з підпискою."
+          }
+        }
+      }
+    },
     "%@ does not report to Live Notch yet." : {
       "localizations" : {
         "uk" : {
@@ -139,6 +149,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3D-моделі"
+          }
+        }
+      }
+    },
+    "5 h" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 год"
+          }
+        }
+      }
+    },
+    "5 hours" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 годин"
           }
         }
       }
@@ -279,6 +309,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "З'являється поруч із системним. Не показується, поки macOS сама підлаштовує підсвітку клавіатури, бо інакше вискакував би цілий день. Має такий самий вигляд, як індикатор яскравості."
+          }
+        }
+      }
+    },
+    "Asking %@ for its limits" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Питаю %@ про ліміти"
           }
         }
       }
@@ -1413,6 +1453,16 @@
         }
       }
     },
+    "How much of the five hours and of the week is used up. The card with the sessions shows it too. Live Notch asks Claude Code and Codex on this Mac for the numbers, no more than once in a few minutes. It costs no tokens, and your keys stay with them." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скільки вже використано з п'яти годин і з тижня. Картка із сесіями теж це показує. Live Notch питає ці числа в Claude Code і Codex на цьому Mac, не частіше ніж раз на кілька хвилин. Токени на це не йдуть, а твої ключі лишаються в них."
+          }
+        }
+      }
+    },
     "Idle activity" : {
       "localizations" : {
         "uk" : {
@@ -1573,6 +1623,26 @@
         }
       }
     },
+    "Limits" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ліміти"
+          }
+        }
+      }
+    },
+    "Limits of your plan" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ліміти твого тарифу"
+          }
+        }
+      }
+    },
     "Link" : {
       "localizations" : {
         "uk" : {
@@ -1606,12 +1676,12 @@
         }
       }
     },
-    "Live Notch goes online in two cases only: to ask GitHub about a new version, unless you turn that off, and to get a cover from Spotify when it talks to Spotify directly." : {
+    "Live Notch goes online in two cases only: to ask GitHub about a new version, unless you turn that off, and to get a cover from Spotify when it talks to Spotify directly. Claude Code and Codex look up their limits by themselves." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Notch виходить у мережу лише у двох випадках: щоб запитати в GitHub про нову версію, якщо ти цього не вимкнеш, і щоб узяти обкладинку зі Spotify, коли звертається до нього напряму."
+            "value" : "Live Notch виходить у мережу лише у двох випадках: щоб запитати в GitHub про нову версію, якщо ти цього не вимкнеш, і щоб узяти обкладинку зі Spotify, коли звертається до нього напряму. Claude Code і Codex дізнаються свої ліміти самі."
           }
         }
       }
@@ -2642,6 +2712,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повідомити про проблему"
+          }
+        }
+      }
+    },
+    "resets %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "оновиться %@"
           }
         }
       }
@@ -3792,6 +3872,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Хвиля на закритому острівці"
+          }
+        }
+      }
+    },
+    "Week" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тиждень"
           }
         }
       }

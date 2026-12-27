@@ -20,6 +20,8 @@ public struct AgentSettings: Codable, Equatable, Sendable {
     public var showsPuppies = true
     /// How far the plan of a session is, in the card.
     public var showsStep = true
+    /// How much of the five hours and of the week is used up. Claude Code and Codex are asked for it now and then.
+    public var showsLimits = true
     /// Who stands for a session of Claude Code, and who for one of Codex.
     public var character = "claude"
     public var codexCharacter = "codex"

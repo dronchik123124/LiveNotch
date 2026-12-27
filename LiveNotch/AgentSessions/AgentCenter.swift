@@ -20,17 +20,22 @@ final class AgentCenter {
     private let socket: AgentSocket
     private let processes = ProcessWatch()
     private let touches = TouchWatch()
+    private let limits: LimitWatch
 
     private var sessions = AgentSessions()
     private var hasSessions = false
     private var pace = AgentPace()
     private var update: ObservedUpdate<Wanted>?
     private var nextCheck: Task<Void, Never>?
+    /// The ones whose limits are asked for.
+    private var programs: Set<AgentProgram> = []
     /// Looked up once for each process, the way to the window does not change.
     private var owners: [Int32: URL] = [:]
 
     private struct Wanted: Equatable {
         var isOn: Bool
+        /// The programs that report to Live Notch.
+        var programs: Set<AgentProgram>
         var agents: AgentSettings
     }
 
@@ -39,18 +44,24 @@ final class AgentCenter {
         self.isQuiet = isQuiet
         self.send = send
         connections = AgentConnections(folder: folder)
+        limits = LimitWatch(place: folder.url)
         socket = AgentSocket(folder: folder.url)
         socket.received = { [unowned self] in receive($0) }
         processes.ended = { [unowned self] in report(sessions.processEnded($0, at: time)) }
         touches.touched = { [unowned self] in check() }
         model.characters = SpriteSheet.all(added: folder.url.appending(path: "Characters"))
+        limits.answered = { [unowned self] in learn($1, of: $0) }
+        model.askForLimits = { [unowned self] in askForLimits(after: LimitWatch.shortPause) }
         model.recall = { [unowned self] in recall() }
         model.focus = { [unowned self] in focus($0) }
     }
 
     func start() {
         update = ObservedUpdate { [settings, connections] in
-            Wanted(isOn: settings.preferences.agents.isOn && connections.isListening, agents: settings.preferences.agents)
+            Wanted(
+                isOn: settings.preferences.agents.isOn && connections.isListening,
+                programs: Set(connections.all.filter(\.isListening).map(\.program)), agents: settings.preferences.agents
+            )
         } apply: { [unowned self] in follow($0) }
     }
 
@@ -67,6 +78,27 @@ final class AgentCenter {
             socket.stop()
             report(sessions.clear())
         }
+        programs = wanted.isOn && wanted.agents.showsLimits ? wanted.programs : []
+        model.limits = model.limits.filter { programs.contains($0.key) }
+        model.silent.formIntersection(programs)
+        send(.agentLimits(model.limited.count))
+        askForLimits()
+    }
+
+    private func askForLimits(after pause: Double = LimitWatch.pause) {
+        for program in programs { limits.ask(program, after: pause) }
+    }
+
+    /// Without an answer the last numbers stay. They have times of their own.
+    private func learn(_ answer: AgentLimits?, of program: AgentProgram) {
+        guard programs.contains(program) else { return }
+        if let answer {
+            model.limits[program] = answer
+            model.silent.remove(program)
+        } else if model.limits[program] == nil {
+            model.silent.insert(program)
+        }
+        send(.agentLimits(model.limited.count))
     }
 
     /// The same clock as in the helper, which runs apart.
@@ -76,6 +108,9 @@ final class AgentCenter {
         // It may have been on its way when the person turned everything off
         guard settings.preferences.agents.isOn else { return }
         connections.heard(from: message.program)
+        if programs.contains(message.program) {
+            limits.ask(message.program, after: message.event == .stop || message.event == .stopFailure ? LimitWatch.shortPause : LimitWatch.pause)
+        }
         lookForPerson()
         report(sessions.receive(message, at: time))
     }

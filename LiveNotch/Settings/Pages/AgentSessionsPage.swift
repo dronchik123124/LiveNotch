@@ -22,6 +22,7 @@ struct AgentSessionsPage: View {
         // The hooks stay where they are when this is off, so the way to take them out stays too
         if isOn || connections.all.contains(where: \.isConnected) { ConnectionCard(isOn: isOn) }
         if isOn {
+            if connections.all.contains(where: \.isConnected) { LimitsCard() }
             news($settings.preferences.agents)
             look($settings.preferences.agents)
         }
@@ -92,6 +93,41 @@ struct AgentSessionsPage: View {
             }
         }
         .padding(10)
+    }
+}
+
+private struct LimitsCard: View {
+    @Environment(AppSettings.self) private var settings
+    @Environment(AgentModel.self) private var agents
+    @Environment(AgentConnections.self) private var connections
+
+    var body: some View {
+        @Bindable var settings = settings
+        SettingsCard("Limits") {
+            ToggleRow(
+                "Limits of your plan",
+                note: "How much of the five hours and of the week is used up. The card with the sessions shows it too. Live Notch asks Claude Code and Codex on this Mac for the numbers, no more than once in a few minutes. It costs no tokens, and your keys stay with them.",
+                isOn: $settings.preferences.agents.showsLimits
+            )
+            if settings.preferences.agents.showsLimits {
+                ForEach(connections.all.filter(\.isConnected), id: \.program) { connection in
+                    RowDivider()
+                    row(for: connection.program)
+                }
+            }
+        }
+        .onAppear { agents.askForLimits() }
+    }
+
+    @ViewBuilder
+    private func row(for program: AgentProgram) -> some View {
+        if let limits = agents.limits[program] {
+            LimitRows(program: program, limits: limits)
+        } else if agents.silent.contains(program) {
+            StatusRow(text: "\(program.name) did not tell its limits. It has to be up to date and signed in with a subscription.")
+        } else {
+            StatusRow(text: "Asking \(program.name) for its limits", symbol: "hourglass")
+        }
     }
 }
 
