@@ -69,7 +69,7 @@ struct AboutPage: View {
             Paragraphs {
                 LText("No accounts, no analytics, no telemetry.")
                     .fontWeight(.medium)
-                LText("Live Notch goes online in two cases only: to ask GitHub about a new version, if you let it, and to get a cover from Spotify when it talks to Spotify directly.")
+                LText("Live Notch goes online in two cases only: to ask GitHub about a new version, unless you turn that off, and to get a cover from Spotify when it talks to Spotify directly.")
                     .foregroundStyle(.secondary)
                 LText("Your music, calendar, devices and sessions never leave this Mac.")
                     .foregroundStyle(.secondary)

@@ -1636,12 +1636,12 @@
         }
       }
     },
-    "Live Notch goes online in two cases only: to ask GitHub about a new version, if you let it, and to get a cover from Spotify when it talks to Spotify directly." : {
+    "Live Notch goes online in two cases only: to ask GitHub about a new version, unless you turn that off, and to get a cover from Spotify when it talks to Spotify directly." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Notch виходить у мережу лише у двох випадках: щоб запитати в GitHub про нову версію, якщо ти дозволиш, і щоб узяти обкладинку зі Spotify, коли звертається до нього напряму."
+            "value" : "Live Notch виходить у мережу лише у двох випадках: щоб запитати в GitHub про нову версію, якщо ти цього не вимкнеш, і щоб узяти обкладинку зі Spotify, коли звертається до нього напряму."
           }
         }
       }

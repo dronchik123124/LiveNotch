@@ -40,7 +40,9 @@ final class UpdateCenter {
     var newer: Release? { current.flatMap(memory.update) }
 
     func start() {
-        update = ObservedUpdate { [settings] in settings.preferences.updates.isAutomatic } apply: { [weak self] isAutomatic in
+        update = ObservedUpdate { [settings] in
+            settings.preferences.isIntroduced && settings.preferences.updates.isAutomatic
+        } apply: { [weak self] isAutomatic in
             self?.run(isAutomatic)
         }
     }

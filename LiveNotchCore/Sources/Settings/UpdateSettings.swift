@@ -1,4 +1,4 @@
 public struct UpdateSettings: Codable, Equatable, Sendable {
-    /// Off until the person agrees, because Live Notch goes online for it by itself.
-    public var isAutomatic = false
+    /// The introduction shows the switch before the first question, so anybody can turn it off in time.
+    public var isAutomatic = true
 }
