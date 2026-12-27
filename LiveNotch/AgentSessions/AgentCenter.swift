@@ -24,7 +24,6 @@ final class AgentCenter {
     private var hasSessions = false
     private var pace = AgentPace()
     private var update: ObservedUpdate<Wanted>?
-    private var previewEnd: Task<Void, Never>?
     private var nextCheck: Task<Void, Never>?
     /// Looked up once for each process, the way to the window does not change.
     private var owners: [Int32: URL] = [:]
@@ -43,7 +42,6 @@ final class AgentCenter {
         processes.ended = { [unowned self] in report(sessions.processEnded($0, at: time)) }
         touches.touched = { [unowned self] in check() }
         model.characters = SpriteSheet.all(added: connection.folder.url.appending(path: "Characters"))
-        model.play = { [weak self] in self?.preview($0) }
         model.recall = { [unowned self] in recall() }
         model.focus = { [unowned self] in focus($0) }
     }
@@ -58,7 +56,6 @@ final class AgentCenter {
 
     private func follow(_ wanted: Wanted) {
         if model.settings != wanted.agents { model.settings = wanted.agents }
-        if !wanted.agents.isOn { preview(nil) }
         sessions.idleDuration = wanted.agents.idleDuration
         sessions.stay = wanted.agents.stay * 60
         if wanted.isOn {
@@ -96,35 +93,6 @@ final class AgentCenter {
         sessions.lastTouch = time - touches.secondsSinceLast
     }
 
-    func preview(_ sample: AgentPreview?) {
-        guard let sample else {
-            guard model.preview != nil else { return }
-            previewEnd?.cancel()
-            model.preview = nil
-            model.news = nil
-            let live = sessions.sessions
-            findOwners(of: live)
-            display(pace.follow(live, at: time))
-            planCheck()
-            send(.agentPreview(nil))
-            return
-        }
-        guard settings.preferences.agents.isOn, !settings.isPaused, !model.hasLiveRequest else { return }
-        previewEnd?.cancel()
-        let rows = sample.sessions(at: time)
-        model.preview = sample
-        model.reachable = []
-        display(rows)
-        model.news = rows.first
-        send(.agentPreview(model.previewDisplay))
-        send(sample.pose == .ask ? .attentionRequested : .attentionResolved)
-        send(.overlay(.peek(.agentSessions), seconds: model.settings.peekDuration))
-        previewEnd = Task { [weak self] in
-            guard (try? await Task.sleep(for: .seconds(sample.duration))) != nil else { return }
-            self?.preview(nil)
-        }
-    }
-
     private func display(_ rows: [AgentSession]) {
         let previous = model.sessions.count
         model.follow(rows)
@@ -134,18 +102,8 @@ final class AgentCenter {
     /// The content comes first, so the island never opens around an old picture.
     private func report(_ events: [AgentSessions.Event]) {
         let shown = sessions.sessions
-        model.hasLiveRequest = shown.first?.activity == .asking
-        // Real requests and results take precedence. Ordinary tool changes continue in the background.
-        if model.preview != nil, events.contains(where: {
-            switch $0 {
-            case .asked, .finished, .failed: true
-            default: false
-            }
-        }) { preview(nil) }
-        if model.preview == nil {
-            findOwners(of: shown)
-            display(pace.follow(shown, at: time))
-        }
+        findOwners(of: shown)
+        display(pace.follow(shown, at: time))
         processes.follow(sessions.processes)
         for event in events {
             switch event {

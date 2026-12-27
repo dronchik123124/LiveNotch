@@ -13,10 +13,6 @@ final class AgentModel {
     /// The session that a peek tells about. It may not be the most important one.
     var news: AgentSession?
     var settings = AgentSettings()
-    var preview: AgentPreview?
-    var hasLiveRequest = false
-    @ObservationIgnored var play: (AgentPreview?) -> Void = { _ in }
-    var previewDisplay = AgentPreview.Display.compact
     var characters: [SpriteSheet] = []
     /// The sessions whose window can be brought forward.
     var reachable: Set<String> = []

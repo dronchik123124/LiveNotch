@@ -5,39 +5,6 @@ struct AttentionStateTests: IslandStateSuite {
     var state = IslandState()
     var rules = IslandRules()
 
-    @Test mutating func previewDoesNotReplaceTheRealActivityOrLeaveNewsBehind() {
-        send(.activityStarted(.nowPlaying), .agentPreview(.compact), .attentionRequested, .overlay(.peek(.agentSessions), seconds: 3))
-        #expect(state.attention == .calling)
-        #expect(state.compactActivity == .agentSessions)
-        #expect(state.activities == [.nowPlaying])
-        send(.clicked)
-        #expect(state.cardPage == .activity(.agentSessions))
-        send(.clickedOutside, .overlay(.peek(.agentSessions), seconds: 3), .agentPreview(nil))
-        #expect(state.attention == .none)
-        #expect(state.overlay == nil)
-        #expect(state.visibleActivity == .nowPlaying)
-    }
-
-    @Test mutating func previewCanReplayInTheOpenCardAndReturnToCompact() {
-        send(.agentPreview(.card), .clickedOutside, .agentPreview(.card))
-        #expect(state.cardPage == .activity(.agentSessions))
-        #expect(!state.holdsKeyboard)
-        send(.agentPreview(.compact))
-        #expect(state.phase == .compact)
-        send(.agentPreview(.card), .agentPreview(nil))
-        #expect(state.phase == .hidden)
-        #expect(!state.isPreview)
-    }
-
-    @Test mutating func previewKeepsTheExistingOrderAndDoesNotDuplicateSessions() {
-        send(.activityStarted(.agentSessions), .activityStarted(.nowPlaying), .agentPreview(.compact))
-        #expect(state.cardPages(rules).filter { $0 == .activity(.agentSessions) }.count == 1)
-        #expect(state.visibleActivity == .agentSessions)
-        send(.agentPreview(nil))
-        #expect(state.visibleActivity == .nowPlaying)
-        #expect(state.activities == [.nowPlaying, .agentSessions])
-    }
-
     @Test mutating func permissionRequestPulsesThenStaysCalm() {
         send(.activityStarted(.agentSessions))
         #expect(send(.attentionRequested).contains(.startTimer(.calmDown, rules.attentionPulse)))

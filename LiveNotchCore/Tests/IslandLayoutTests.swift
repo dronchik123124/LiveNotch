@@ -77,7 +77,6 @@ struct IslandLayoutTests {
             #expect(pair.contentFrame.height > single.contentFrame.height)
             #expect(three.contentFrame.height > pair.contentFrame.height)
             #expect(three == Self.layout(open + [.agentRows(9)], on: geometry))
-            #expect(three == Self.layout([.agentRows(3), .agentPreview(.card)], on: geometry))
             #expect(Self.layout([.clicked, .agentRows(3)], on: geometry) == Self.layout([.clicked], on: geometry))
             let withNotice = Self.layout(open + [.overlay(.alert(.device), seconds: 1)], on: geometry)
             #expect(withNotice.row?.width == IslandLayout.noticeWidth)

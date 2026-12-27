@@ -40,10 +40,6 @@ extension IslandState {
             }
             return open(rules)
 
-        case .clickedOutside where agentPreview == .card && isPreview:
-            // Clicking another sample in Settings should not close the card between poses.
-            return []
-
         case .clickedOutside, .escapePressed:
             guard openness == .open else { return [] }
             return close()

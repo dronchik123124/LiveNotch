@@ -146,7 +146,6 @@ public enum IslandEvent: Equatable, Sendable {
     case contentChanged(ActivityKind, isThere: Bool)
     case pagePicked(CardPage)
     case agentRows(Int)
-    case agentPreview(AgentPreview.Display?)
     case attentionRequested
     case attentionResolved
     case overlay(Overlay, seconds: Double)

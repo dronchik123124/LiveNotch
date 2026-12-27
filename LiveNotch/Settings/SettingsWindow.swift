@@ -63,10 +63,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         return window
     }
 
-    func windowWillClose(_ notification: Notification) {
-        agents.preview(nil)
-        otherApp.comeForward(after: window)
-    }
+    func windowWillClose(_ notification: Notification) { otherApp.comeForward(after: window) }
     func windowDidMiniaturize(_ notification: Notification) { otherApp.comeForward(after: window) }
 
     private func makeWindow() -> NSWindow {

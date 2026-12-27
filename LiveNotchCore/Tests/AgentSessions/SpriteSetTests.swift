@@ -25,24 +25,6 @@ struct SpriteSetTests {
         #expect(character.steps(for: .leave).compactMap(\.length).reduce(0, +) <= AgentSession.farewell)
     }
 
-    @Test func previewsCoverEveryPoseAndShowOnlyFictionalSessions() {
-        let samples = AgentPreview.allCases.map { $0.sessions(at: 123) }
-        #expect(Set(AgentPreview.allCases.map(\.pose)) == Set(AgentPose.allCases))
-        #expect(samples.flatMap { $0 }.allSatisfy { $0.process == nil && $0.app == nil })
-        for preview in AgentPreview.allCases {
-            let rows = preview.sessions(at: 123)
-            #expect(Set(rows.map(\.id)).count == rows.count)
-            #expect(rows.first?.since == 123)
-            switch preview {
-            case .pose(.sit): #expect(rows.first?.activity == .ready)
-            case .pose(.wait): #expect(rows.first?.activity == .asking)
-            default: #expect(rows.first?.pose == preview.pose)
-            }
-        }
-        #expect(AgentPreview.helpers.sessions(at: 123).first?.helperCount == 3)
-        #expect(AgentPreview.question.sessions(at: 123).first?.tool == "AskUserQuestion")
-    }
-
     @Test func onePoseIsEnough() throws {
         let set = try set(#""sit":{"row":0,"frames":[0],"rate":2}"#)
         for pose in AgentPose.allCases { #expect(set.steps(for: pose).map(\.row) == [0]) }

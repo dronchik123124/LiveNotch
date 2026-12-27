@@ -29,7 +29,7 @@ struct AgentSprite: View {
 
     var body: some View {
         if let sheet = agents.character {
-            Sprite(sheet: sheet, steps: sheet.set.steps(for: agents.preview?.pose ?? session.pose), since: session.since, side: side)
+            Sprite(sheet: sheet, steps: sheet.set.steps(for: session.pose), since: session.since, side: side)
         } else {
             Color.clear.frame(width: side, height: side)
         }

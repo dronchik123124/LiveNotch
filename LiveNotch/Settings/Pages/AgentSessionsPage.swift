@@ -24,7 +24,6 @@ struct AgentSessionsPage: View {
         if isOn {
             news($settings.preferences.agents)
             look($settings.preferences.agents)
-            AgentPreviewControls()
         }
     }
 

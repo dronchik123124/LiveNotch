@@ -77,15 +77,6 @@ final class DebugRemote {
         case "player": player?.run(word, number: words.dropFirst(2).first.flatMap(Double.init))
         case "mouse": center.islands.first?.playMouse(words.dropFirst().compactMap(Double.init))
         case "hooks": changeHooks(word)
-        case "agentPreview":
-            switch word {
-            case "helpers": agents.preview(.helpers)
-            case "question": agents.preview(.question)
-            case "card", "compact":
-                agents.model.previewDisplay = word == "card" ? .card : .compact
-                agents.preview(agents.model.preview)
-            default: agents.preview(AgentPose(rawValue: word).map(AgentPreview.pose))
-            }
         case "agents": settings.preferences.agents.isOn = word != "off"
         // away 300: nobody has touched the Mac for five minutes. away 0 is a touch, away off believes the Mac again
         case "away": agents.pretend(absence: number)

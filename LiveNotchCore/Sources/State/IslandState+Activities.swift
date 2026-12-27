@@ -20,7 +20,6 @@ extension IslandState {
             tucked.remove(kind)
             if chosen == kind { chosen = nil }
             leaveEmptyPage(rules)
-            if kind == .agentSessions, previewsAgents { return [] }
             let effects = endPeek(of: kind)
             guard kind == .agentSessions, attention != .none else { return effects }
             attention = .none
@@ -35,21 +34,9 @@ extension IslandState {
             agentRows = min(3, max(1, count))
             return []
 
-        case .agentPreview(let display):
-            let wasPreviewCard = agentPreview == .card && isPreview
-            agentPreview = display
-            if display == .card, !isPaused, !isConcealed {
-                isPreview = true
-                return open(rules) + [.cancelTimer(.close), .cancelTimer(.endPreview)]
-            }
-            let effects = wasPreviewCard ? close() : []
-            guard display == nil else { return effects }
-            leaveEmptyPage(rules)
-            return effects + endPeek(of: .agentSessions) + handleActivity(.attentionResolved, rules: rules)
-
         case .attentionRequested:
-            guard previewsAgents || activities.contains(.agentSessions) else { return [] }
-            if !previewsAgents { tucked.remove(.agentSessions) }
+            guard activities.contains(.agentSessions) else { return [] }
+            tucked.remove(.agentSessions)
             attention = .calling
             return [.startTimer(.calmDown, rules.attentionPulse)] + pulse(rules)
 

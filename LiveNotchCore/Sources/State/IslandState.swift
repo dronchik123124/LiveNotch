@@ -33,8 +33,6 @@ public struct IslandState: Equatable, Sendable {
     var overlaySeconds = 0.0
     var isPreview = false
     var agentRows = 1
-    var agentPreview: AgentPreview.Display?
-    var previewsAgents: Bool { agentPreview != nil }
     public internal(set) var canReopen = false
 
     struct Waiting: Equatable, Sendable {
@@ -47,7 +45,6 @@ public struct IslandState: Equatable, Sendable {
     /// An island that takes over from another one or joins it on a new screen. What was dismissed or chosen there stays so.
     public init(after other: IslandState) {
         agentRows = other.agentRows
-        agentPreview = other.agentPreview
         activities = other.activities
         tucked = other.tucked
         chosen = other.chosen
@@ -75,7 +72,6 @@ public struct IslandState: Equatable, Sendable {
     /// The activity shown while the island is closed.
     public var visibleActivity: ActivityKind? {
         guard !isPaused, !isConcealed else { return nil }
-        if previewsAgents { return .agentSessions }
         // A request calls over a video too, but it does not stay there
         if isHushed { return attention == .calling ? .agentSessions : nil }
         if attention != .none { return .agentSessions }
@@ -96,7 +92,6 @@ public struct IslandState: Equatable, Sendable {
     public func cardPages(_ rules: IslandRules) -> [CardPage] {
         var pages = activities.map(CardPage.activity)
         let sessions = CardPage.activity(.agentSessions)
-        if previewsAgents, !pages.contains(sessions) { pages.insert(sessions, at: 0) }
         // They leave the island long before they are over, and there is no other place to find them
         if filled.contains(.agentSessions), !pages.contains(sessions) { pages.append(sessions) }
         guard let idle = idlePage(rules.idle), !pages.contains(idle) else { return pages }
@@ -128,7 +123,7 @@ public struct IslandState: Equatable, Sendable {
             handlePointer(event, rules: rules)
         case .swiped(let direction):
             swipe(direction, rules: rules)
-        case .activityStarted, .activityChanged, .activityEnded, .contentChanged, .agentRows, .agentPreview, .attentionRequested, .attentionResolved:
+        case .activityStarted, .activityChanged, .activityEnded, .contentChanged, .agentRows, .attentionRequested, .attentionResolved:
             handleActivity(event, rules: rules)
         case .overlay(let overlay, let seconds):
             show(overlay, seconds: seconds)

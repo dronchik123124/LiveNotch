@@ -213,16 +213,6 @@
         }
       }
     },
-    "Answer the pending request before previewing an animation." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Спочатку дай відповідь на запит сесії, потім переглянь анімації."
-          }
-        }
-      }
-    },
     "Anybody can read the code, change it and share it on the same terms." : {
       "localizations" : {
         "uk" : {
@@ -243,16 +233,6 @@
         }
       }
     },
-    "Arrival" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поява"
-          }
-        }
-      }
-    },
     "Asks these two directly instead of listening to all apps. Browsers and other players are not shown then." : {
       "localizations" : {
         "uk" : {
@@ -269,16 +249,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спить"
-          }
-        }
-      }
-    },
-    "At rest" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Спокій"
           }
         }
       }
@@ -543,16 +513,6 @@
         }
       }
     },
-    "Choose an action to play it with sample sessions. Click it again to replay." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вибери дію, щоб побачити її на прикладі тестових сесій. Натисни ще раз, щоб повторити."
-          }
-        }
-      }
-    },
     "Claude Code %@ does not report when you press Esc. The character may look busy for a while then." : {
       "localizations" : {
         "uk" : {
@@ -629,16 +589,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Кольорова"
-          }
-        }
-      }
-    },
-    "Command" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Команда"
           }
         }
       }
@@ -985,16 +935,6 @@
     },
     "English" : {
       "shouldTranslate" : false
-    },
-    "Error" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Помилка"
-          }
-        }
-      }
     },
     "Event" : {
       "localizations" : {
@@ -1429,16 +1369,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скільки вона там лишається після початку, на випадок, якщо ти спізнюєшся."
-          }
-        }
-      }
-    },
-    "Idle" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Без діла"
           }
         }
       }
@@ -2426,16 +2356,6 @@
         }
       }
     },
-    "Other tool" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Інструмент"
-          }
-        }
-      }
-    },
     "Pause" : {
       "localizations" : {
         "uk" : {
@@ -2452,16 +2372,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Призупинити Live Notch"
-          }
-        }
-      }
-    },
-    "Permission" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дозвіл"
           }
         }
       }
@@ -2536,16 +2446,6 @@
         }
       }
     },
-    "Preview in the island" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Перегляд в острівці"
-          }
-        }
-      }
-    },
     "Previous track" : {
       "localizations" : {
         "uk" : {
@@ -2612,16 +2512,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додає до смужки точне число."
-          }
-        }
-      }
-    },
-    "Question" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Запитання"
           }
         }
       }
@@ -2736,16 +2626,6 @@
         }
       }
     },
-    "Resume Live Notch to preview animations." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Віднови роботу Live Notch, щоб переглянути анімації."
-          }
-        }
-      }
-    },
     "Running a command" : {
       "localizations" : {
         "uk" : {
@@ -2802,16 +2682,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показати"
-          }
-        }
-      }
-    },
-    "Show card" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показати картку"
           }
         }
       }
@@ -3096,16 +2966,6 @@
         }
       }
     },
-    "Stop preview" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Зупинити перегляд"
-          }
-        }
-      }
-    },
     "Stopped" : {
       "localizations" : {
         "uk" : {
@@ -3122,16 +2982,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зупинено через помилку"
-          }
-        }
-      }
-    },
-    "Subagents" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Субагенти"
           }
         }
       }
@@ -3866,16 +3716,6 @@
         }
       }
     },
-    "Waiting" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Очікування"
-          }
-        }
-      }
-    },
     "Waits for you" : {
       "localizations" : {
         "uk" : {
@@ -3912,16 +3752,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Хвиля на закритому острівці"
-          }
-        }
-      }
-    },
-    "Web search" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вебпошук"
           }
         }
       }
