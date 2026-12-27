@@ -95,18 +95,20 @@ The warning appears because Apple checks apps only for developers with a paid ac
 Every release shows the SHA-256 of its image. Compare it with the one of your file:
 
 ```sh
-shasum -a 256 ~/Downloads/LiveNotch-1.1.0.dmg
+shasum -a 256 ~/Downloads/LiveNotch-1.2.0.dmg
 ```
 
 The warning comes from a mark that the browser puts on a download, and everything copied from the image gets the same mark. After you have checked the SHA-256, you can take the mark off, but only before you open the image:
 
 ```sh
-xattr -d com.apple.quarantine ~/Downloads/LiveNotch-1.1.0.dmg
+xattr -d com.apple.quarantine ~/Downloads/LiveNotch-1.2.0.dmg
 ```
 
 </details>
 
-**New versions.** Once a day Live Notch asks GitHub whether there is a newer version. A dot in the settings and the menu then say so. You can turn this off in the introduction or on the About page. To update, quit Live Notch, drag the new one to Applications and choose Replace. The settings and the permissions stay, and macOS stops the first launch once more.
+**New versions** come by themselves. Every few hours Live Notch asks GitHub whether there is one and tells you in the island. Press Update: it downloads the new version, checks that it is signed with the same certificate, takes its place and starts again. The settings and the permissions stay. You can turn this off in the introduction or on the About page.
+
+Versions before 1.2.0 cannot do that yet. Update them once by hand: quit Live Notch, drag the new one to Applications and choose Replace.
 
 **To remove it,** press Disconnect on the Agent Sessions page for everything you have connected, turn off Launch at login, quit Live Notch and move it to the Trash.
 
@@ -134,6 +136,7 @@ Live Notch shows the status of Claude Code and Codex sessions, both in the termi
 
 - When a session needs permission, the island pulses and shows the name of the project.
 - The card lists your sessions with the time each has been working and the step of its plan. Click one to bring its app to the front.
+- A session that ends with a question in the Claude app says so, and one that still has something running in the background does not count as done yet.
 - A finished session leaves the island after ten seconds and stays in the card for a while. If you were away, it waits until you are back. Both times can be changed.
 - The limits of your plans, the five hours and the week, stand under the sessions in the card and on the Agent Sessions page with the time they reset. They turn orange and then red when little is left.
 
@@ -162,7 +165,7 @@ Live Notch works without any permissions. macOS asks for one only when you turn 
 
 ## Privacy
 
-No accounts, no analytics, no telemetry. Live Notch goes online in two cases only: to ask GitHub for the number of the newest version, once a day unless you turn that off, and to download a cover from Spotify's servers when it talks to Spotify directly. GitHub gets nothing about you or your Mac, except what every website sees.
+No accounts, no analytics, no telemetry. Live Notch goes online for two things only: to ask GitHub for the newest version, every few hours unless you turn that off, and to download it after you press Update, and to download a cover from Spotify's servers when it talks to Spotify directly. GitHub gets nothing about you or your Mac, except what every website sees.
 
 For Agent Sessions the helper passes on the kind of event, the name of the project folder, the name of the tool, the step of the plan, the app the session runs in and a few technical marks, such as the number of the process. Claude Code and Codex also hand it your prompts, commands and file contents. The helper drops them at once: they are not sent to Live Notch, not saved and not logged. The names stay in memory and are gone when Live Notch quits.
 
