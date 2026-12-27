@@ -6,6 +6,14 @@ public enum Repository {
     public static let releases = page.appending(path: "releases")
     public static let latestRelease = URL(string: "https://api.github.com/repos/dronchik123124/LiveNotch/releases/latest")!
 
+    /// The page that tells what is new in a version.
+    public static func page(of version: AppVersion) -> URL { releases.appending(path: "tag/v\(version.description)") }
+
+    /// The disk image of a version, the way scripts/release.sh names it.
+    public static func image(of version: AppVersion) -> URL {
+        releases.appending(path: "download/v\(version.description)/LiveNotch-\(version.description).dmg")
+    }
+
     public enum Form: String, CaseIterable, Sendable {
         case bug = "bug_report.yml"
         case idea = "feature_request.yml"

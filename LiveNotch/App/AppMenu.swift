@@ -71,6 +71,7 @@ final class AppMenu: NSObject, NSMenuItemValidation {
 
     @objc private func showSettings() { openSettings(nil) }
     @objc private func showUpdates() {
+        if updates.newer != nil, updates.canInstall { return updates.install() }
         openSettings(.about)
         if updates.newer == nil { Task { await updates.check() } }
     }

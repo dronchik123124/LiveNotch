@@ -46,6 +46,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 case .device: devices.demonstrate(settings.localizer("Headphones"))
                 case .focus: focus.demonstrate()
                 case .calendar: calendar.demonstrate(settings.localizer("Meeting"))
+                // Has no page with an example
+                case .update: break
                 }
             }
         )
@@ -74,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             send: { [weak self] event in self?.center?.send(event) }
         )
         self.agents = agents
-        let updates = UpdateCenter(settings: settings)
+        let updates = UpdateCenter(settings: settings, notices: notices) { [weak self] event in self?.center?.send(event) }
         self.updates = updates
         let otherApp = OtherApp()
         let introduction = IntroductionWindow(settings: settings, keys: keys, agents: agents, calendar: calendar.model, otherApp: otherApp) { [weak self] in

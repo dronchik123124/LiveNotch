@@ -19,4 +19,5 @@ Tell which version it is, what somebody could do with the problem and how to rep
 - The releases are signed with a certificate of the project's own, because there is no paid Apple developer account, and Apple has not checked them. Every release has a SHA-256, and you can [build the app yourself](README.md#build-from-source).
 - The helper of Agent Sessions gets prompts, commands and file contents from Claude Code and Codex. It drops them at once and passes on only what the island shows. A way to make it pass on more is a security problem.
 - Live Notch changes `~/.claude/settings.json` and `~/.codex/hooks.json` only after you agree, and only its own hooks. It never marks them as trusted for Codex, only you can do that.
+- An update is installed only if it is signed with the same certificate as the running copy. A way around that check is a security problem.
 - For the limits it runs the Claude Code and Codex you have installed and reads the percents and the times. It never reads their keys.

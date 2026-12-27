@@ -31,6 +31,7 @@ final class IslandContent {
 
     @ObservationIgnored var heldChanged: () -> Void = {}
     @ObservationIgnored var clicked: () -> Void = {}
+    @ObservationIgnored var updatePressed: () -> Void = {}
     @ObservationIgnored var turn: (CardPage) -> Void = { _ in }
     @ObservationIgnored var close: () -> Void = {}
     @ObservationIgnored var openSettings: () -> Void = {}

@@ -923,6 +923,16 @@
         }
       }
     },
+    "Downloading %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажую %@"
+          }
+        }
+      }
+    },
     "Draws a notch on displays that do not have one. Without it, those displays get a floating capsule that comes out when you touch the middle of the top edge." : {
       "localizations" : {
         "uk" : {
@@ -1022,6 +1032,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Назви подій"
+          }
+        }
+      }
+    },
+    "Every few hours Live Notch asks GitHub for the number of the newest version and tells about it in the island. It sends nothing about you or this Mac and installs a new version only after your click." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кожні кілька годин Live Notch питає в GitHub номер найновішої версії й каже про неї в острівці. Про тебе чи цей Mac нічого не надсилає, а встановлює нову версію лише після твого кліку."
           }
         }
       }
@@ -1662,6 +1682,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Live Notch не розуміє файл %@ і не чіпатиме його. Можливо, у ньому помилка."
+          }
+        }
+      }
+    },
+    "Live Notch goes online in two cases only: to ask GitHub about a new version and download it when you say so, unless you turn that off, and to get a cover from Spotify when it talks to Spotify directly. Claude Code and Codex look up their limits by themselves." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Notch виходить у мережу лише у двох випадках: щоб запитати в GitHub про нову версію й завантажити її з твоєї згоди, якщо ти цього не вимкнеш, і щоб узяти обкладинку зі Spotify, коли звертається до нього напряму. Claude Code і Codex дізнаються свої ліміти самі."
           }
         }
       }
@@ -2696,6 +2726,16 @@
         }
       }
     },
+    "Restarting Live Notch" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перезапускаю Live Notch"
+          }
+        }
+      }
+    },
     "Restore defaults" : {
       "localizations" : {
         "uk" : {
@@ -3556,6 +3596,26 @@
         }
       }
     },
+    "The update did not work" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновити не вдалося"
+          }
+        }
+      }
+    },
+    "The update did not work. You can download the new version and replace the old one by hand." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновити не вдалося. Можна завантажити нову версію й замінити стару вручну."
+          }
+        }
+      }
+    },
     "The usage limit is reached" : {
       "localizations" : {
         "uk" : {
@@ -3746,6 +3806,16 @@
         }
       }
     },
+    "Updated to %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновлено до %@"
+          }
+        }
+      }
+    },
     "Updates" : {
       "localizations" : {
         "uk" : {
@@ -3762,6 +3832,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Версія %@"
+          }
+        }
+      }
+    },
+    "Version %@ is out" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вийшла версія %@"
           }
         }
       }
@@ -4098,26 +4178,6 @@
     },
     "Українська" : {
       "shouldTranslate" : false
-    },
-    "Live Notch goes online in two cases only: to ask GitHub about a new version, unless you turn that off, and to get a cover from Spotify when it talks to Spotify directly. Claude Code and Codex look up their limits by themselves." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Live Notch виходить у мережу лише у двох випадках: щоб запитати в GitHub про нову версію, якщо ти цього не вимкнеш, і щоб узяти обкладинку зі Spotify, коли звертається до нього напряму. Claude Code і Codex дізнаються свої ліміти самі."
-          }
-        }
-      }
-    },
-    "Once a day Live Notch asks GitHub for the number of the newest version. It sends nothing about you or this Mac and never installs anything by itself." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Раз на день Live Notch питає в GitHub номер найновішої версії. Він нічого не розповідає про тебе чи цей Mac і нічого не встановлює сам."
-          }
-        }
-      }
     }
   },
   "version" : "1.0"

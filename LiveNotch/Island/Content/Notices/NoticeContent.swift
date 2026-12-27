@@ -72,6 +72,8 @@ private struct NoticePicture: View {
             if let news = notices.focusNews { FocusGlyph(symbol: notices.symbol(for: news.mode), isOn: news.isOn) }
         case .calendar:
             if let news = notices.event { EventTile(event: news.event, side: 20) }
+        case .update:
+            if let stage = notices.update { UpdateGlyph(stage: stage) }
         }
     }
 }
@@ -110,6 +112,16 @@ private struct NoticeValue: View {
             }
         case .calendar:
             if let news = notices.event { EventCountdown(event: news.event, date: news.moment == .soon ? .now : .distantFuture) }
+        case .update:
+            if case .downloading(_, let percent) = notices.update {
+                Text(verbatim: "\(percent)%")
+                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .fixedSize()
+            } else {
+                // Without anything here the picture would slide to the middle
+                Color.clear.frame(width: 1, height: 1)
+            }
         }
     }
 }
@@ -138,6 +150,24 @@ private struct NoticeWords: View {
                     details: Text(verbatim: news.event.clock(news.event.start, in: localizer))
                 )
             }
+        case .update:
+            if let stage = notices.update {
+                HStack(spacing: 8) {
+                    line(Text(verbatim: localizer(stage.words)), details: nil)
+                    if let action = stage.action {
+                        Button(action: notices.updatePressed) {
+                            LText(action)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(.black)
+                                .padding(.horizontal, 9)
+                                .frame(height: 19)
+                                .background(.white, in: Capsule())
+                                .fixedSize()
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
         }
     }
 
@@ -149,6 +179,42 @@ private struct NoticeWords: View {
         }
         .font(.system(size: 12))
         .lineLimit(1)
+    }
+}
+
+private struct UpdateGlyph: View {
+    let stage: UpdateStage
+
+    var body: some View {
+        let (symbol, tint): (String, Color) = switch stage {
+        case .available: ("arrow.down.circle.fill", .blue)
+        case .downloading, .installing: ("arrow.triangle.2.circlepath", .blue)
+        case .failed: ("exclamationmark.triangle.fill", .orange)
+        case .updated: ("checkmark.circle.fill", .green)
+        }
+        Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint).accessibilityHidden(true)
+    }
+}
+
+extension UpdateStage {
+    var words: LocalizedStringResource {
+        switch self {
+        case .available(let version): "Version \(version.description) is out"
+        case .downloading(let version, _): "Downloading \(version.description)"
+        case .installing: "Restarting Live Notch"
+        case .failed: "The update did not work"
+        case .updated(let version): "Updated to \(version.description)"
+        }
+    }
+
+    /// The word on the button.
+    var action: LocalizedStringResource? {
+        switch self {
+        case .available: "Update"
+        case .failed: "Download"
+        case .downloading, .installing: nil
+        case .updated: "What is new"
+        }
     }
 }
 

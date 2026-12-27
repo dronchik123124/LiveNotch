@@ -3,7 +3,7 @@ import Testing
 @testable import LiveNotchCore
 
 struct UpdateTests {
-    private static let day = 86400.0
+    private static let interval = UpdateMemory.interval
 
     private func answer(
         _ tag: String, page: String = "https://github.com/dronchik123124/LiveNotch/releases/tag/v1.2.0", status: Int = 200, more: String = ""
@@ -47,6 +47,20 @@ struct UpdateTests {
         #expect(answer("v1.2.0", page: page) == .unclear)
     }
 
+    @Test func getsTheImageOfAVersionFromOurReleases() throws {
+        let version = try #require(AppVersion("v1.2.0"))
+        #expect(Repository.image(of: version).absoluteString == "https://github.com/dronchik123124/LiveNotch/releases/download/v1.2.0/LiveNotch-1.2.0.dmg")
+        #expect(Repository.page(of: version).absoluteString == "https://github.com/dronchik123124/LiveNotch/releases/tag/v1.2.0")
+    }
+
+    @Test func theNoticeStaysWhileTheWorkGoesOn() throws {
+        let version = try #require(AppVersion("1.2.0"))
+        let busy: [UpdateStage] = [.downloading(version, 40), .installing(version)], calm: [UpdateStage] = [.available(version), .failed(version), .updated(version)]
+        #expect(busy.allSatisfy { $0.isBusy && $0.seconds > 60 })
+        #expect(calm.allSatisfy { !$0.isBusy && $0.seconds < 60 })
+        #expect((busy + calm).allSatisfy { $0.version == version })
+    }
+
     @Test func tellsOnlyAboutNewerVersions() throws {
         var memory = UpdateMemory()
         let current = try #require(AppVersion("1.9.0"))
@@ -73,9 +87,9 @@ struct UpdateTests {
         var memory = UpdateMemory()
         #expect(memory.wait(at: 1000) == 20)
         memory.receive(.nothingPublished, at: 1000)
-        #expect(memory.wait(at: 1000) == Self.day)
-        #expect(memory.wait(at: 1000 + Self.day - 60) == 60)
-        #expect(memory.wait(at: 1000 + 3 * Self.day) == 20)
+        #expect(memory.wait(at: 1000) == Self.interval)
+        #expect(memory.wait(at: 1000 + Self.interval - 60) == 60)
+        #expect(memory.wait(at: 1000 + 3 * Self.interval) == 20)
     }
 
     @Test func triesAgainInAnHourWithoutANetwork() {
@@ -83,14 +97,14 @@ struct UpdateTests {
         memory.receive(.unclear, at: 1000)
         #expect(memory.wait(at: 1000) == 3600)
         memory.receive(.nothingPublished, at: 5000)
-        memory.receive(.unclear, at: 5000 + Self.day)
-        #expect(memory.wait(at: 5000 + Self.day) == 3600)
+        memory.receive(.unclear, at: 5000 + Self.interval)
+        #expect(memory.wait(at: 5000 + Self.interval) == 3600)
     }
 
     @Test func aClockSetBackDoesNotStopTheQuestions() {
         var memory = UpdateMemory()
-        memory.receive(.nothingPublished, at: 900 * Self.day)
-        #expect(memory.wait(at: Self.day) == Self.day)
+        memory.receive(.nothingPublished, at: 900 * Self.interval)
+        #expect(memory.wait(at: Self.interval) == Self.interval)
     }
 
     @Test func remembersEverythingAfterARestart() throws {

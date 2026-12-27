@@ -36,6 +36,8 @@ public enum AlertKind: String, CaseIterable, Codable, Sendable {
     case device
     case focus
     case calendar
+    /// A new version of Live Notch.
+    case update
 }
 
 public struct HUD: Equatable, Sendable {

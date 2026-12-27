@@ -19,6 +19,9 @@ final class NoticeModel {
     private(set) var device: DeviceNews?
     var focusNews: FocusNews?
     var event: CalendarNews?
+    var update: UpdateStage?
+    /// What the button on the notice about a new version does.
+    @ObservationIgnored var updatePressed: () -> Void = {}
     /// The Focus that is on right now.
     var focus: FocusMode?
     /// Below these the pictures turn red.

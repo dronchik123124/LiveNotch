@@ -63,6 +63,7 @@ final class IslandController {
         model.stateChanged = { [unowned self] old, new in follow(old, new) }
         model.perform = { [unowned self] effect in perform(effect) }
         content.clicked = { [unowned self] in click() }
+        content.updatePressed = { notices.updatePressed() }
         content.turn = { [unowned self] page in model.send(.pagePicked(page)) }
         content.close = { [unowned self] in model.send(.clickedOutside) }
         content.heldChanged = { [unowned self] in followPointer() }
@@ -163,6 +164,8 @@ final class IslandController {
             if event.clickCount > 1 { return }
             welcomePointer()
         }
+        // The closed island is too small for a second target, so all of it is the button
+        if model.state.openness != .open, model.state.overlay == .alert(.update) { return content.updatePressed() }
         // A pointer that has just come back may have opened the card by itself, and that is enough
         if wasOpen || model.state.openness != .open { model.send(.clicked) }
     }

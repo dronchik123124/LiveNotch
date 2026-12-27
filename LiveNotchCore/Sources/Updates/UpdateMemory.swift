@@ -1,6 +1,6 @@
 /// What is known about new versions and when to ask for them again. Times are seconds since 1970.
 public struct UpdateMemory: Codable, Equatable, Sendable {
-    static let interval = 86400.0
+    static let interval = 6 * 3600.0
     /// After a question without an answer, for example without a network.
     static let retry = 3600.0
     /// Right after a launch there is more important work.

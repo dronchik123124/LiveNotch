@@ -278,7 +278,7 @@ struct SetupPage: View {
                     RowDivider()
                     ToggleRow(
                         "Look for new versions",
-                        note: "Once a day Live Notch asks GitHub for the number of the newest version. It sends nothing about you or this Mac and never installs anything by itself.",
+                        note: "Every few hours Live Notch asks GitHub for the number of the newest version and tells about it in the island. It sends nothing about you or this Mac and installs a new version only after your click.",
                         isOn: $settings.preferences.updates.isAutomatic
                     )
                 }

@@ -69,7 +69,7 @@ struct AboutPage: View {
             Paragraphs {
                 LText("No accounts, no analytics, no telemetry.")
                     .fontWeight(.medium)
-                LText("Live Notch goes online in two cases only: to ask GitHub about a new version, unless you turn that off, and to get a cover from Spotify when it talks to Spotify directly. Claude Code and Codex look up their limits by themselves.")
+                LText("Live Notch goes online in two cases only: to ask GitHub about a new version and download it when you say so, unless you turn that off, and to get a cover from Spotify when it talks to Spotify directly. Claude Code and Codex look up their limits by themselves.")
                     .foregroundStyle(.secondary)
                 LText("Your music, calendar, devices and sessions never leave this Mac.")
                     .foregroundStyle(.secondary)
@@ -119,9 +119,20 @@ private struct UpdateCard: View {
 
         SettingsCard("Updates") {
             if let newer = updates.newer {
-                StatusRow(text: "Version \(newer.version.description) is out.", symbol: "arrow.down.circle.fill") {
-                    Button { NSWorkspace.shared.open(newer.page) } label: { LText("Download") }
-                        .buttonStyle(.borderedProminent)
+                if let stage = updates.stage, stage.isBusy {
+                    StatusRow(text: stage.words, symbol: "arrow.down.circle.fill") {
+                        if case .downloading(_, let percent) = stage { ProgressView(value: Double(percent), total: 100).frame(width: 90) }
+                    }
+                } else if case .failed = updates.stage {
+                    StatusRow(text: "The update did not work. You can download the new version and replace the old one by hand.", isTrouble: true) {
+                        Button { NSWorkspace.shared.open(newer.page) } label: { LText("Download") }
+                        Button(action: updates.install) { LText("Try again") }
+                    }
+                } else {
+                    StatusRow(text: "Version \(newer.version.description) is out.", symbol: "arrow.down.circle.fill") {
+                        Button(action: updates.install) { LText(updates.canInstall ? "Update" : "Download") }
+                            .buttonStyle(.borderedProminent)
+                    }
                 }
             } else {
                 StatusRow(text: status, symbol: isCurrent ? "checkmark.circle.fill" : "info.circle", isTrouble: updates.hasFailed) {
@@ -132,7 +143,7 @@ private struct UpdateCard: View {
             RowDivider()
             ToggleRow(
                 "Check automatically",
-                note: "Once a day Live Notch asks GitHub for the number of the newest version. It sends nothing about you or this Mac and never installs anything by itself.",
+                note: "Every few hours Live Notch asks GitHub for the number of the newest version and tells about it in the island. It sends nothing about you or this Mac and installs a new version only after your click.",
                 isOn: $settings.preferences.updates.isAutomatic
             )
             RowDivider()
