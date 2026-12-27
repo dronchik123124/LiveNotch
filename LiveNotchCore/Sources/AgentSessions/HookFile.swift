@@ -1,6 +1,6 @@
 import Foundation
 
-/// The settings file of Claude Code, as far as Live Notch touches it: adds its own hooks and takes them out again.
+/// The file with the hooks of Claude Code or Codex, as far as Live Notch touches it: adds its own hooks and takes them out again.
 /// Everything else in the file stays the same to the byte.
 public struct HookFile {
     public enum Trouble: Error, Equatable, Sendable {
@@ -10,6 +10,7 @@ public struct HookFile {
         case unsafe
     }
 
+    public let program: AgentProgram
     /// Where the helper lies, counted from the home folder. Claude Code drops every mark it does not know,
     /// so this path is the only way to recognise the hooks of Live Notch.
     public let helper: String
@@ -19,14 +20,20 @@ public struct HookFile {
     /// - Parameters:
     ///   - helper: the path of the helper inside the home folder.
     ///   - oldHelper: the same for an earlier version, if it was somewhere else.
-    public init(helper: String, oldHelper: String? = nil) {
+    public init(program: AgentProgram = .claude, helper: String, oldHelper: String? = nil) {
+        self.program = program
         self.helper = helper
         self.oldHelper = oldHelper
     }
 
     /// Always ends well, even if Live Notch and its helper are long gone: a hook that fails is shown in every session.
     public func command(for event: HookEvent) -> String {
-        "h=\"$HOME/\(helper)\"; [ -x \"$h\" ] && \"$h\" \(event.rawValue); exit 0"
+        let start = "h=\"$HOME/\(helper)\"; [ -x \"$h\" ] && \"$h\" \(event.rawValue)"
+        return switch program {
+        case .claude: start + "; exit 0"
+        // Codex gives the command to the shell of the person, and not every shell understands this one
+        case .codex: "/bin/sh -c '\(start) codex; exit 0'"
+        }
     }
 
     /// The events that lead to the helper now. Nothing in the file changes.
@@ -63,7 +70,10 @@ public struct HookFile {
     /// Whether `connecting` would bring nothing new. The places of the hooks and the look of the file do not count,
     /// because Claude Code, other tools and the person write into it as well.
     public func isUpToDate(with events: [HookEvent], in data: Data) throws(Trouble) -> Bool {
-        try ours(in: data) == ours(in: connecting(events, in: Data("{}".utf8)))
+        let present = try ours(in: data), wanted = try ours(in: connecting(events, in: Data("{}".utf8)))
+        return present.keys == wanted.keys && present.allSatisfy { event, hooks in
+            hooks.elementsEqual(wanted[event] ?? []) { $0.isSame(as: $1) }
+        }
     }
 
     /// The file without the hooks of Live Notch and without the groups that they leave empty.
@@ -96,10 +106,14 @@ public struct HookFile {
         return hooks
     }
 
-    private struct Hook: Equatable {
+    private struct Hook {
         /// Nothing when the hook hears about every tool.
         var matcher: String?
         var handler: NSDictionary
+        /// The number of its group and its own number in it.
+        var place: (Int, Int)
+
+        func isSame(as other: Hook) -> Bool { matcher == other.matcher && handler == other.handler }
     }
 
     /// The hooks of Live Notch under the names of their events. Another version may know events that this one does not.
@@ -107,16 +121,33 @@ public struct HookFile {
         let text = try read(data)
         var found: [String: [Hook]] = [:]
         for event in try hooks(in: text)?.members ?? [] {
-            for group in event.value.items ?? [] {
+            for (groupIndex, group) in (event.value.items ?? []).enumerated() {
                 let matcher = group["matcher"].flatMap(text.content) as? String
-                for handler in group["hooks"]?.items ?? [] where isOurs(handler, in: text) {
+                for (index, handler) in (group["hooks"]?.items ?? []).enumerated() where isOurs(handler, in: text) {
                     found[event.key, default: []].append(Hook(
-                        matcher: matcher == "" || matcher == "*" ? nil : matcher, handler: text.content(of: handler) as? NSDictionary ?? [:]
+                        matcher: matcher == "" || matcher == "*" ? nil : matcher, handler: text.content(of: handler) as? NSDictionary ?? [:],
+                        place: (groupIndex, index)
                     ))
                 }
             }
         }
         return found
+    }
+
+    /// Whether Codex runs all the hooks of Live Notch. It passes over a hook until the person has looked at it and trusted it.
+    /// - Parameters:
+    ///   - paths: the ways to this file that Codex may have written down.
+    ///   - config: its config.toml, where it keeps the answers.
+    public func isTrusted(in data: Data, at paths: [String], config: CodexConfig) throws(Trouble) -> Bool {
+        try ours(in: data).allSatisfy { event, hooks in
+            hooks.allSatisfy { hook in
+                guard let mark = CodexTrust.mark(of: hook.handler, matcher: hook.matcher, for: event) else { return false }
+                return paths.contains { path in
+                    let state = config.hookState("\(path):\(CodexTrust.name(of: event)):\(hook.place.0):\(hook.place.1)")
+                    return state.mark == mark && state.isEnabled
+                }
+            }
+        }
     }
 
     private func isOurs(_ handler: JSONText.Value, in text: JSONText) -> Bool {
@@ -149,7 +180,7 @@ public struct HookFile {
             indent + indent + "{",
             indent + indent + indent + "\"type\": \"command\",",
             indent + indent + indent + "\"command\": \"\(command)\",",
-            // The time limit does nothing in the background, the helper has one of its own
+            // Claude Code has no time limit in the background, but the helper has one of its own
             indent + indent + indent + (event.runsInBackground ? "\"async\": true" : "\"timeout\": 1"),
             indent + indent + "}",
             indent + "]",

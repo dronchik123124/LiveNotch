@@ -73,10 +73,9 @@ public struct AgentSessions: Equatable, Sendable {
         if let known = all.firstIndex(where: { $0.id == message.session }) {
             index = known
         } else {
-            // The goodbye of a session that nobody has seen
-            guard message.event != .sessionEnd else { return events }
-            // One process has one session at a time
-            if let process = message.process { all.removeAll { $0.process == process } }
+            guard Self.canBegin(with: message) else { return events }
+            // One process of Claude Code has one session at a time. Codex keeps all of them in one
+            if message.program == .claude, let process = message.process { all.removeAll { $0.process == process } }
             all.append(AgentSession(message, at: time))
             index = all.count - 1
         }
@@ -115,7 +114,12 @@ public struct AgentSessions: Equatable, Sendable {
         let wasAsking = isAsking
         all.removeAll { session in Self.end(of: session).map { time >= $0 } ?? false }
         let missed = lookForPerson(at: time)
+        var failed: [String] = []
         for index in all.indices {
+            if let moment = all[index].failsAt, time >= moment {
+                all[index].giveUp(at: time)
+                failed.append(all[index].id)
+            }
             all[index].helpers = all[index].helpers.filter { time < $0.value + Self.helperLife }
             if let settled = settledStart(of: all[index]), time >= settled { all[index].base = .idle }
             if let napStart = napStart(of: all[index]), time >= napStart {
@@ -125,7 +129,8 @@ public struct AgentSessions: Equatable, Sendable {
             if let end = islandEnd(of: all[index]), time >= end { all[index].isCardOnly = true }
             if let end = stayEnd(of: all[index]), time >= end { all[index].isForgotten = true }
         }
-        return refresh() + (missed.map { [$0] } ?? []) + (wasAsking && !isAsking ? [.answered] : [])
+        let failures = all.filter { failed.contains($0.id) }.map(Event.failed)
+        return refresh() + (missed.map { [$0] } ?? []) + failures + (wasAsking && !isAsking ? [.answered] : [])
     }
 
     /// Puts what only the card still shows back into the closed island.
@@ -146,6 +151,16 @@ public struct AgentSessions: Equatable, Sendable {
 
     /// From a result until the closed island hides.
     var farewell: Double { idleDuration + Self.waiting + Self.sleeping }
+
+    /// The goodbye of a session that nobody has seen is no news. Of Codex many words may still come after a turn,
+    /// and only these mean that something goes on.
+    private static func canBegin(with message: AgentMessage) -> Bool {
+        switch (message.program, message.event) {
+        case (_, .sessionEnd): false
+        case (.claude, _), (.codex, .userPromptSubmit), (.codex, .preToolUse), (.codex, .permissionRequest), (.codex, .subagentStart), (.codex, .stop): true
+        case (.codex, _): false
+        }
+    }
 
     private var isAsking: Bool { all.contains { $0.activity == .asking } }
 
@@ -175,7 +190,7 @@ public struct AgentSessions: Equatable, Sendable {
 
     private func deadlines(of session: AgentSession) -> [Double] {
         var moments = [
-            Self.end(of: session), settledStart(of: session), napStart(of: session), islandEnd(of: session), stayEnd(of: session),
+            Self.end(of: session), session.failsAt, settledStart(of: session), napStart(of: session), islandEnd(of: session), stayEnd(of: session),
         ].compactMap(\.self)
         // Then it will be clear whether anybody is there
         if isUnseen(session), !isAway, let lastTouch { moments.append(lastTouch + Self.absence) }

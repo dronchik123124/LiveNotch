@@ -50,7 +50,7 @@ targets:
         codeSign: true
         copy:
           destination: executables
-      # Claude Code starts it, after the app has put it where it does not move
+      # Claude Code and Codex start it, after the app has put it where it does not move
       - target: LiveNotchHook
         link: false
         embed: true
@@ -121,7 +121,7 @@ targets:
       CLANG_ENABLE_MODULES: NO
       # The only warning in the sources: a constant used as the size of an array
       WARNING_CFLAGS: -Wno-gnu-folding-constant
-  # Tells the app what happens in a Claude Code session
+  # Tells the app what happens in a session of Claude Code or Codex
   LiveNotchHook:
     type: tool
     platform: macOS

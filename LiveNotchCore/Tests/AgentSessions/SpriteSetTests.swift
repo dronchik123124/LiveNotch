@@ -10,7 +10,7 @@ struct SpriteSetTests {
         try SpriteSet(Data(#"{"name":"Test","cell":\#(cell),"poses":{\#(poses)}}"#.utf8), width: 96, height: 72)
     }
 
-    @Test(arguments: ["Characters/dog", "Characters/claude", "Art/codex/ready"])
+    @Test(arguments: ["Characters/dog", "Characters/claude", "Characters/codex"])
     func everyCharacterKnowsEveryPose(path: String) throws {
         let folder = Self.root.appending(path: path)
         let picture = [UInt8](try Data(contentsOf: folder.appending(path: "sheet.png")))

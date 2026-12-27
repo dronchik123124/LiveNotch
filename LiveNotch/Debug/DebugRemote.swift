@@ -76,7 +76,7 @@ final class DebugRemote {
         case "swipe": SwipeDirection(rawValue: word).map { center.send(.swiped($0)) }
         case "player": player?.run(word, number: words.dropFirst(2).first.flatMap(Double.init))
         case "mouse": center.islands.first?.playMouse(words.dropFirst().compactMap(Double.init))
-        case "hooks": changeHooks(word)
+        case "hooks": changeHooks(word, of: words.dropFirst(2).first == "codex" ? agents.connections.codex : agents.connections.claude)
         case "agents": settings.preferences.agents.isOn = word != "off"
         // away 300: nobody has touched the Mac for five minutes. away 0 is a touch, away off believes the Mac again
         case "away": agents.pretend(absence: number)
@@ -152,14 +152,15 @@ final class DebugRemote {
         devices.receive(gadgets.values.map { DeviceSighting(address: nil, name: $0.name, kind: $0.kind) }, from: .sound)
     }
 
-    /// Presses the buttons of the Agent Sessions page, but only for a made-up folder of Claude Code.
-    private func changeHooks(_ word: String) {
-        guard UserDefaults.standard.string(forKey: "claudeFolder") != nil else { return Log.app.error("Start with -claudeFolder first") }
+    /// hooks connect codex. Presses the buttons of the Agent Sessions page, but only for a made-up folder of the program.
+    private func changeHooks(_ word: String, of connection: HookConnection) {
+        let key = "\(connection.program.rawValue)Folder"
+        guard UserDefaults.standard.string(forKey: key) != nil else { return Log.app.error("Start with -\(key, privacy: .public) first") }
         switch word {
-        case "prepare": agents.connection.prepare()
-        case "connect": agents.connection.connect()
-        case "disconnect": agents.connection.disconnect()
-        default: agents.connection.cancel()
+        case "prepare": connection.prepare()
+        case "connect": connection.connect()
+        case "disconnect": connection.disconnect()
+        default: connection.cancel()
         }
     }
 }

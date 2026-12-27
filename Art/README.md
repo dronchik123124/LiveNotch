@@ -66,24 +66,14 @@ Only `sit` is required. When a pose is missing, the one in the last column is sh
 
 ## Edit the built-in characters
 
-Each character has three text files in `Art/dog` or `Art/claude`.
+Each character has three text files in `Art/dog`, `Art/claude` or `Art/codex`.
 
 - `palette.txt` gives every color a letter.
 - `parts.txt` has the head, the body, the paws and the rest, one letter for a pixel and a dot for nothing.
 - `poses.txt` puts the parts together into frames.
 
-Run `python3 scripts/sprites.py claude` or `python3 scripts/sprites.py dog` to rebuild the corresponding folder under `Characters`. To see all the poses at once,
+Run `python3 scripts/sprites.py claude`, with `codex` or `dog` for the others, to rebuild the corresponding folder under `Characters`. To see all the poses at once,
 add `--preview file.png`.
-
-## Codex artwork
-
-Only the still image in `CodexPreview.imageset` appears in Settings. The animated character lives outside the app in
-`Art/codex/ready`. Its two files use the same format as Claude, including the mini character in the `puppy` row.
-The first frame of `sit` is the terminal face used in Settings.
-
-Rebuild the separate artwork with `python3 scripts/sprites.py codex --output Art/codex/ready`.
-Add `--preview /tmp/codex-poses.png` to see every frame. The folder name in `Characters` becomes the character ID,
-so keep this pack outside that folder until Codex support is enabled.
 
 # Devices
 

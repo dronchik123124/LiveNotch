@@ -6,12 +6,23 @@ extension AgentSession {
     static let handover = 2.0
     /// How long the end of a subagent is remembered. No hook is on its way for longer.
     static let helperMemory = 60.0
-    /// Starts a subagent. Older versions call it Task.
-    static let helperTools: Set = ["Agent", "Task"]
-    /// Asks by itself, and usually no permission is requested for it.
-    static let question = "AskUserQuestion"
+    /// How long Codex may be silent after a failed request. It waits up to four seconds before it tries again.
+    static let patience = 6.0
+    /// Starts a subagent, or waits for one in Codex. Older versions of Claude Code call it Task.
+    static let helperTools: Set = ["Agent", "Task", "wait_agent"]
+    /// They ask by themselves, and usually no permission is requested for them.
+    static let questions: Set = ["AskUserQuestion", "request_user_input", openQuestion]
+    /// Codex asks this way and goes on with its work, so the end of the tool is not the answer.
+    static let openQuestion = "request_user_input_async"
+    /// The tools of Codex that may come with a namespace before the name.
+    static let codexTools = [
+        openQuestion, "request_user_input", "spawn_agent", "wait_agent", "list_agents", "interrupt_agent", "followup_task", "send_message",
+        "update_plan", "apply_patch", "view_image",
+    ]
 
     mutating func follow(_ message: AgentMessage, at time: Double) {
+        // A command of Codex can outlive its turn, and its end comes when nobody waits for it any more
+        if program == .codex, message.event == .postToolUse, message.agent == nil, !isBusy { return }
         let before = activity, wasAwake = awake
         // Hooks run side by side, and an earlier one may finish later. It tells nothing new.
         let isLate = message.time < newest
@@ -31,7 +42,11 @@ extension AgentSession {
         // Its last hooks may still be on their way
         if base == .leaving, message.event != .sessionStart, message.event != .userPromptSubmit { return }
         if let change = message.plan { follow(change, at: message.time) }
-        if message.event == .permissionRequest {
+        // Whatever comes after a failed request, the turn goes on
+        if message.agent == nil, !isLate { failsAt = nil }
+        if message.tool == Self.openQuestion {
+            if message.event == .preToolUse, message.time > turnEdge { ask(message) }
+        } else if message.event == .permissionRequest {
             if !isLate || newest - message.time < Self.batch { ask(message) }
         } else if let agent = message.agent {
             followHelper(agent, message, at: time)
@@ -114,6 +129,11 @@ extension AgentSession {
             endsAt = nil
 
         case .userPromptSubmit:
+            // The answer to a question comes this way too
+            requests.removeAll { $0.tool == Self.openQuestion }
+            // Words added to a turn that goes on
+            if let turn = message.turn, turn == self.turn, isBusy { return }
+            turn = message.turn
             endTurn(as: .thinking, at: message.time)
             isPlanCurrent = false
             endsAt = nil
@@ -154,9 +174,26 @@ extension AgentSession {
                 leave(at: time)
             }
 
-        case .permissionRequest, .subagentStart, .subagentStop:
+        case .postModelRequest where isBusy:
+            if message.request == .failed { failsAt = time + Self.patience }
+            // Codex says nothing about a tool that could not start, but the model does not answer before its tools are through
+            if message.request == .completed {
+                calls.removeAll { message.time - $0.time > Self.batch }
+                base = work
+            }
+
+        case .permissionRequest, .subagentStart, .subagentStop, .preModelRequest, .postModelRequest:
             break
         }
+    }
+
+    /// Nobody has tried again, so the last error was the end.
+    mutating func giveUp(at time: Double) {
+        endTurn(as: .failed, at: newest)
+        failure = .unknown
+        since = time
+        resultAt = time
+        tell(at: time)
     }
 
     mutating func leave(at time: Double) {
@@ -176,7 +213,7 @@ extension AgentSession {
             if let id = message.toolUse, endedCalls.remove(id) != nil { return }
             let place = calls.firstIndex { $0.time > message.time } ?? calls.endIndex
             calls.insert(Call(id: message.toolUse, tool: tool, time: message.time), at: place)
-            if tool == Self.question, !requests.contains(where: { $0.agent == nil && $0.tool == tool }) { ask(message) }
+            if Self.questions.contains(tool), !requests.contains(where: { $0.agent == nil && $0.tool == tool }) { ask(message) }
         case .postToolUse, .postToolUseFailure:
             if let index = calls.lastIndex(where: { $0.id == message.toolUse && $0.tool == tool }) {
                 calls.remove(at: index)
@@ -186,8 +223,10 @@ extension AgentSession {
         default:
             return
         }
-        base = calls.last.map { .working(AgentWork(tool: $0.tool)) } ?? .thinking
+        base = work
     }
+
+    private var work: Activity { calls.last.map { .working(AgentWork(tool: $0.tool)) } ?? .thinking }
 
     private mutating func endTurn(as activity: Activity, at time: Double) {
         base = activity
@@ -197,6 +236,7 @@ extension AgentSession {
         failure = nil
         hasBackgroundTasks = false
         turnStarted = nil
+        failsAt = nil
         requests.removeAll { $0.agent == nil }
     }
 
@@ -211,7 +251,7 @@ extension AgentSession {
             // Comes some seconds after the request, tells about the same thing and does not say who asks
             !requests.isEmpty
         } else {
-            message.event == .permissionRequest && message.tool == Self.question
+            message.event == .permissionRequest && message.tool.map(Self.questions.contains) == true
                 && requests.contains { $0.agent == message.agent && $0.tool == message.tool }
         }
         if !isKnown { requests.append(Request(agent: message.agent, tool: message.tool, time: message.time)) }
@@ -221,7 +261,7 @@ extension AgentSession {
     private mutating func settle(_ message: AgentMessage) {
         switch message.event {
         case .preToolUse:
-            requests.removeAll { $0.agent == message.agent && message.time - $0.time > Self.batch }
+            requests.removeAll { $0.agent == message.agent && $0.tool != Self.openQuestion && message.time - $0.time > Self.batch }
         case .postToolUse, .postToolUseFailure:
             // Two calls of one tool may wait side by side. Their requests look the same, so any one of them will do
             let own = requests.indices.filter { requests[$0].agent == message.agent && requests[$0].time <= message.time }

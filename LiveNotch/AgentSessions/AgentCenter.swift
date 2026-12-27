@@ -6,12 +6,13 @@ import Observation
 @MainActor
 final class AgentCenter {
     let model = AgentModel()
-    let connection = HookConnection()
+    let connections: AgentConnections
     /// Off while something covers the island or the Mac is locked.
     var isInSight = true {
         didSet { if isInSight != oldValue { check() } }
     }
 
+    private let folder = AgentFolder()
     private let settings: AppSettings
     private let send: (IslandEvent) -> Void
     /// Whether a Focus asks for silence.
@@ -37,18 +38,19 @@ final class AgentCenter {
         self.settings = settings
         self.isQuiet = isQuiet
         self.send = send
-        socket = AgentSocket(folder: connection.folder.url)
+        connections = AgentConnections(folder: folder)
+        socket = AgentSocket(folder: folder.url)
         socket.received = { [unowned self] in receive($0) }
         processes.ended = { [unowned self] in report(sessions.processEnded($0, at: time)) }
         touches.touched = { [unowned self] in check() }
-        model.characters = SpriteSheet.all(added: connection.folder.url.appending(path: "Characters"))
+        model.characters = SpriteSheet.all(added: folder.url.appending(path: "Characters"))
         model.recall = { [unowned self] in recall() }
         model.focus = { [unowned self] in focus($0) }
     }
 
     func start() {
-        update = ObservedUpdate { [settings, connection] in
-            Wanted(isOn: settings.preferences.agents.isOn && connection.isListening, agents: settings.preferences.agents)
+        update = ObservedUpdate { [settings, connections] in
+            Wanted(isOn: settings.preferences.agents.isOn && connections.isListening, agents: settings.preferences.agents)
         } apply: { [unowned self] in follow($0) }
     }
 
@@ -73,6 +75,7 @@ final class AgentCenter {
     private func receive(_ message: AgentMessage) {
         // It may have been on its way when the person turned everything off
         guard settings.preferences.agents.isOn else { return }
+        connections.heard(from: message.program)
         lookForPerson()
         report(sessions.receive(message, at: time))
     }

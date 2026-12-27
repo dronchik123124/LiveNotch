@@ -28,7 +28,7 @@ struct AgentSprite: View {
     let side: CGFloat
 
     var body: some View {
-        if let sheet = agents.character {
+        if let sheet = agents.character(for: session.program) {
             Sprite(sheet: sheet, steps: sheet.set.steps(for: session.pose), since: session.since, side: side)
         } else {
             Color.clear.frame(width: side, height: side)
@@ -44,7 +44,7 @@ private struct AgentMark: View {
 
     var body: some View {
         if showsPuppies, session.helperCount > 0, session.isBusy, session.activity != .asking {
-            Puppies(count: session.helperCount, side: 12)
+            Puppies(session: session, side: 12)
         } else {
             Image(systemName: session.symbol)
                 .font(.system(size: size, weight: .semibold))
@@ -57,13 +57,13 @@ private struct AgentMark: View {
 struct Puppies: View {
     static let most = 3
     @Environment(AgentModel.self) private var agents
-    let count: Int
+    let session: AgentSession
     let side: CGFloat
 
     var body: some View {
-        if let sheet = agents.character, !sheet.set.puppySteps.isEmpty {
+        if let sheet = agents.character(for: session.program), !sheet.set.puppySteps.isEmpty {
             HStack(spacing: 0) {
-                ForEach(0..<min(count, Self.most), id: \.self) { index in
+                ForEach(0..<min(session.helperCount, Self.most), id: \.self) { index in
                     // Each starts a little later, or they would hop like one
                     Sprite(sheet: sheet, steps: sheet.set.puppySteps, since: Double(index) * 0.7, side: side)
                 }

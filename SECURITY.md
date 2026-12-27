@@ -17,5 +17,5 @@ Tell which version it is, what somebody could do with the problem and how to rep
 
 - Live Notch may hold the permission to control the Mac, for the volume and brightness keys. The hardened runtime keeps other programs from putting code into it.
 - The releases are signed with a certificate of the project's own, because there is no paid Apple developer account, and Apple has not checked them. Every release has a SHA-256, and you can [build the app yourself](README.md#build-from-source).
-- The helper of Agent Sessions gets prompts, commands and file contents from Claude Code. It drops them at once and passes on only what the island shows. A way to make it pass on more is a security problem.
-- Live Notch changes `~/.claude/settings.json` only after you agree, and only its own hooks.
+- The helper of Agent Sessions gets prompts, commands and file contents from Claude Code and Codex. It drops them at once and passes on only what the island shows. A way to make it pass on more is a security problem.
+- Live Notch changes `~/.claude/settings.json` and `~/.codex/hooks.json` only after you agree, and only its own hooks. It never marks them as trusted for Codex, only you can do that.

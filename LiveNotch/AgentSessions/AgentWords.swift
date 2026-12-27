@@ -12,7 +12,7 @@ extension AgentSession {
         case .working(.run): "Running a command"
         case .working(.web): "Looking on the web"
         case .working(.other): "Working"
-        case .asking where tool == "AskUserQuestion": "Has a question for you"
+        case .asking where hasQuestion: "Has a question for you"
         case .asking where tool != nil: "Needs your permission"
         case .asking: "Waits for your answer"
         case .done where hasBackgroundTasks: "Done, background tasks go on"
@@ -30,7 +30,7 @@ extension AgentSession {
 
     /// The tool as the person knows it. A tool of a server carries the whole way to it in its name.
     var toolName: String? {
-        guard let tool, tool != "AskUserQuestion" else { return nil }
+        guard let tool, !hasQuestion else { return nil }
         return tool.hasPrefix("mcp__") ? tool.components(separatedBy: "__").last : tool
     }
 

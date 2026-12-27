@@ -7,11 +7,11 @@ public enum AgentWork: String, CaseIterable, Sendable {
     case other
 
     /// On a Mac Claude Code searches through Bash, and only its command would tell a search from a build.
-    /// The command stays unread, so a search looks like running too.
+    /// The command stays unread, so a search looks like running too. In Codex everything but its patches goes that way.
     public init(tool: String) {
         self = switch tool {
-        case "Read", "Grep", "Glob", "LS", "LSP", "NotebookRead": .read
-        case "Edit", "Write", "MultiEdit", "NotebookEdit": .edit
+        case "Read", "Grep", "Glob", "LS", "LSP", "NotebookRead", "view_image": .read
+        case "Edit", "Write", "MultiEdit", "NotebookEdit", "apply_patch": .edit
         case "Bash", "BashOutput", "PowerShell", "KillShell", "Monitor": .run
         case "WebFetch", "WebSearch": .web
         default: .other

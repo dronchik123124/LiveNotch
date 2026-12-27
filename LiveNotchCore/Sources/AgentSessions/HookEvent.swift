@@ -1,4 +1,4 @@
-/// The moments of a Claude Code session that Live Notch asks to hear about.
+/// The moments of a session that Live Notch asks to hear about.
 public enum HookEvent: String, CaseIterable, Codable, Sendable {
     case sessionStart = "SessionStart"
     case userPromptSubmit = "UserPromptSubmit"
@@ -14,16 +14,29 @@ public enum HookEvent: String, CaseIterable, Codable, Sendable {
     case stopFailure = "StopFailure"
     case interrupt = "Interrupt"
     case sessionEnd = "SessionEnd"
+    /// Only Codex reports these two. It has no word for a turn that ended with an error, but it tells how each request
+    /// to the model went and when it tries once more.
+    case preModelRequest = "PreModelRequest"
+    case postModelRequest = "PostModelRequest"
 
     /// An older version meets every session with a warning about an event it does not know.
-    public var since: ClaudeVersion? { self == .interrupt ? ClaudeVersion(2, 1, 335) : nil }
+    public var since: AgentVersion? { self == .interrupt ? AgentVersion(2, 1, 335) : nil }
 
-    /// Claude Code ignores this for an interrupt and may kill a background hook together with the session.
+    /// Claude Code and Codex ignore this for an interrupt and may kill a background hook together with the session.
     public var runsInBackground: Bool { self != .interrupt && self != .sessionEnd }
 
-    /// The events that every one of these versions knows. Nobody knows what an unknown version can do.
-    public static func supported(by versions: [ClaudeVersion]) -> [HookEvent] {
-        allCases.filter { event in
+    /// Codex reports the start of a session together with its first prompt, and the two overtake each other.
+    /// The prompt says enough. The versions of Codex pass over the events they do not know in silence.
+    public static let codex: [HookEvent] = [
+        .userPromptSubmit, .preToolUse, .postToolUse, .permissionRequest, .subagentStart, .subagentStop, .stop, .interrupt, .sessionEnd,
+        .preModelRequest, .postModelRequest,
+    ]
+
+    static let claude = allCases.filter { $0 != .preModelRequest && $0 != .postModelRequest }
+
+    /// The events of Claude Code that every one of these versions knows. Nobody knows what an unknown version can do.
+    public static func supported(by versions: [AgentVersion]) -> [HookEvent] {
+        claude.filter { event in
             guard let since = event.since else { return true }
             return versions.min().map { $0 >= since } ?? false
         }

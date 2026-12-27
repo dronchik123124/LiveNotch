@@ -15,7 +15,7 @@ struct AgentCard: View {
             if let lead = agents.lead {
                 VStack(spacing: 2) {
                     AgentSprite(session: lead, side: side)
-                    if agents.settings.showsPuppies, lead.helperCount > 0 { Puppies(count: lead.helperCount, side: side / 3) }
+                    if agents.settings.showsPuppies, lead.helperCount > 0 { Puppies(session: lead, side: side / 3) }
                 }
                 .frame(width: side)
                 .accessibilityHidden(true)
@@ -73,7 +73,7 @@ private struct AgentRow: View {
                 .scaleEffect(session.activity == .ready ? 0.5 : 1)
                 .frame(width: 18)
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: agents.name(of: session, in: localizer)).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                (Text(verbatim: agents.name(of: session, in: localizer)).fontWeight(.semibold) + program).font(.system(size: 13)).lineLimit(1)
                 Text(verbatim: details)
                     .font(.system(size: 11, weight: .medium))
                     .lineLimit(agents.sessions.count == 1 ? 2 : 1)
@@ -90,6 +90,12 @@ private struct AgentRow: View {
         .frame(height: agents.sessions.count == 1 ? 48 : Self.height)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// While all the sessions are of one kind, the character says it well enough.
+    private var program: Text {
+        guard agents.isMixed else { return Text(verbatim: "") }
+        return Text(verbatim: "\u{2002}" + session.program.name).font(.system(size: 11, weight: .medium)).foregroundStyle(.white.opacity(0.4))
     }
 
     /// The name of the tool gives way to the number of the step, both would not fit into one line.

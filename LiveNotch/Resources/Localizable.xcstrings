@@ -17,6 +17,26 @@
     "%@" : {
       "shouldTranslate" : false
     },
+    "%@ does not report to Live Notch yet." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ поки нічого не повідомляє Live Notch."
+          }
+        }
+      }
+    },
+    "%@ is connected. A session appears with its next event." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ підключено. Сесія з'явиться з наступною подією."
+          }
+        }
+      }
+    },
     "%@ left" : {
       "localizations" : {
         "uk" : {
@@ -27,12 +47,32 @@
         }
       }
     },
+    "%@ still reports to Live Notch, but nothing is shown while this is off." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ досі звітує Live Notch, але поки це вимкнено, нічого не показується."
+          }
+        }
+      }
+    },
     "%@ to full" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "ще %@"
+          }
+        }
+      }
+    },
+    "%@ was not found on this Mac." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ на цьому Mac не знайдено."
           }
         }
       }
@@ -179,6 +219,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agent Sessions"
+          }
+        }
+      }
+    },
+    "Agent Sessions: %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agent Sessions: %@"
           }
         }
       }
@@ -443,6 +493,16 @@
         }
       }
     },
+    "Character for %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Персонаж для %@"
+          }
+        }
+      }
+    },
     "Charged" : {
       "localizations" : {
         "uk" : {
@@ -523,36 +583,6 @@
         }
       }
     },
-    "Claude Code does not report to Live Notch yet." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude Code поки нічого не повідомляє Live Notch."
-          }
-        }
-      }
-    },
-    "Claude Code still reports to Live Notch, but nothing is shown while this is off." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude Code досі звітує Live Notch, але поки це вимкнено, нічого не показується."
-          }
-        }
-      }
-    },
-    "Claude Code was not found on this Mac." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Claude Code на цьому Mac не знайдено."
-          }
-        }
-      }
-    },
     "Close" : {
       "localizations" : {
         "uk" : {
@@ -569,6 +599,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закриває її"
+          }
+        }
+      }
+    },
+    "Codex %@ in the terminal is too old for this. Update it, or it will warn about the hooks in every session." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex %@ у терміналі застарий для цього. Онови його, інакше він попереджатиме про хуки в кожній сесії."
+          }
+        }
+      }
+    },
+    "Codex is waiting for you to trust the new hooks. In the ChatGPT app open Settings > Hooks, in the terminal type /hooks. Until then it reports nothing." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex чекає, поки ти підтвердиш довіру до нових хуків. У програмі ChatGPT відкрий Settings > Hooks, у терміналі введи /hooks. До того він нічого не повідомляє."
           }
         }
       }
@@ -623,22 +673,12 @@
         }
       }
     },
-    "Connected, but Claude Code can report more or differently now." : {
+    "Connected, but %@ can report more or differently now." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Підключено, але тепер Claude Code може повідомляти більше або інакше."
-          }
-        }
-      }
-    },
-    "Connected. A session appears with its next event." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Підключено. Сесія з'явиться з наступною подією."
+            "value" : "Підключено, але тепер %@ може повідомляти більше або інакше."
           }
         }
       }
@@ -1323,12 +1363,12 @@
         }
       }
     },
-    "Hooks are turned off in the settings of Claude Code, so it reports nothing." : {
+    "Hooks are turned off in the settings of %@, so it reports nothing." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "У налаштуваннях Claude Code вимкнено хуки, тому він нічого не повідомляє."
+            "value" : "У налаштуваннях %@ вимкнено хуки, тому він нічого не повідомляє."
           }
         }
       }
@@ -1556,12 +1596,12 @@
     "Live Notch" : {
       "shouldTranslate" : false
     },
-    "Live Notch does not understand the file ~/.claude/settings.json and will not touch it. It may have a mistake in it." : {
+    "Live Notch does not understand the file %@ and will not touch it. It may have a mistake in it." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Notch не розуміє файл ~/.claude/settings.json і не чіпатиме його. Можливо, у ньому помилка."
+            "value" : "Live Notch не розуміє файл %@ і не чіпатиме його. Можливо, у ньому помилка."
           }
         }
       }
@@ -1596,12 +1636,12 @@
         }
       }
     },
-    "Live Notch learns the name of the project folder, what happens, the name of the tool, the number of the step in Claude's plan and the app the session runs in. Your prompts, commands, files and the answers are dropped at once and go nowhere." : {
+    "Live Notch learns the name of the project folder, what happens, the name of the tool, the number of the step in the plan and the app the session runs in. Your prompts, commands, files and the answers are dropped at once and go nowhere." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Notch дізнається назву теки проєкту, що відбувається, назву інструмента, номер кроку в плані Claude та програму, у якій іде сесія. Твої запити, команди, файли й відповіді одразу відкидаються і нікуди не потрапляють."
+            "value" : "Live Notch дізнається назву теки проєкту, що відбувається, назву інструмента, номер кроку в плані та програму, у якій іде сесія. Твої запити, команди, файли й відповіді одразу відкидаються і нікуди не йдуть."
           }
         }
       }
@@ -1736,12 +1776,12 @@
         }
       }
     },
-    "Live Notch turns the black gap at the top of the screen into a small island. It shows the music that plays, the volume and the brightness, the battery, your next event and what your Claude Code sessions are busy with. When there is nothing to say, it stays out of the way." : {
+    "Live Notch turns the black gap at the top of the screen into a small island. It shows the music that plays, the volume and the brightness, the battery, your next event and what your Claude Code and Codex sessions are busy with. When there is nothing to say, it stays out of the way." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Live Notch оживляє чорний острівець угорі екрана. Він показує музику, що грає, гучність і яскравість, батарею, найближчу подію та чим зайняті твої сесії Claude Code. А коли сказати нічого, він не заважає."
+            "value" : "Live Notch оживляє чорний острівець угорі екрана. Він показує музику, що грає, гучність і яскравість, батарею, найближчу подію та чим зайняті твої сесії Claude Code і Codex. А коли сказати нічого, він не заважає."
           }
         }
       }
@@ -2756,12 +2796,12 @@
         }
       }
     },
-    "Shows the status of your Claude Code sessions: what they do, and when one of them waits for you." : {
+    "Shows the status of your Claude Code and Codex sessions: what they do, and when one of them waits for you." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показує стан твоїх сесій Claude Code: що вони роблять і коли котрась чекає на тебе."
+            "value" : "Показує стан твоїх сесій Claude Code і Codex: що вони роблять і коли котрась чекає на тебе."
           }
         }
       }
@@ -3156,22 +3196,12 @@
         }
       }
     },
-    "Tells that a session could not go on, and why if Claude Code says it." : {
+    "Tells that a session could not go on, and why if that is known." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Повідомляє, що сесія не змогла продовжити, і чому, якщо Claude Code це каже."
-          }
-        }
-      }
-    },
-    "Tells that Claude is done and the answer waits for you." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Повідомляє, що Claude закінчив і відповідь чекає на тебе."
+            "value" : "Повідомляє, що сесія не змогла продовжити, і чому, якщо це відомо."
           }
         }
       }
@@ -3202,6 +3232,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повідомляє, що зосередження закінчилося і сповіщення знову приходять."
+          }
+        }
+      }
+    },
+    "Tells that the work is done and the answer waits for you." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повідомляє, що роботу закінчено і відповідь чекає на тебе."
           }
         }
       }
@@ -3256,12 +3296,12 @@
         }
       }
     },
-    "The card says which step of its plan Claude is on, such as 2 of 3. Without a plan there is nothing to show." : {
+    "The card says which step of its plan a session is on, such as 2 of 3. Without a plan there is nothing to show." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Картка каже, на якому кроці свого плану зараз Claude, наприклад 2 з 3. Якщо плану немає, то й показувати нічого."
+            "value" : "Картка каже, на якому кроці свого плану зараз сесія, наприклад 2 з 3. Якщо плану немає, то й показувати нічого."
           }
         }
       }
@@ -3446,12 +3486,12 @@
         }
       }
     },
-    "The settings of Claude Code could not be changed. They are as they were." : {
+    "The settings of %@ could not be changed. They are as they were." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося змінити налаштування Claude Code. Вони лишилися такими, як були."
+            "value" : "Не вдалося змінити налаштування %@. Вони лишилися такими, як були."
           }
         }
       }
@@ -3536,12 +3576,12 @@
         }
       }
     },
-    "This will be added to ~/.claude/settings.json. The rest of the file stays as it is, and a copy of it is kept." : {
+    "This will be added to %@. The rest of the file stays as it is, and a copy of it is kept." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ось що буде додано до ~/.claude/settings.json. Решта файлу лишиться як є, а його копія збережеться."
+            "value" : "Ось що буде додано до %@. Решта файлу лишиться як є, а його копія збережеться."
           }
         }
       }
@@ -3796,12 +3836,12 @@
         }
       }
     },
-    "What your Claude Code sessions are busy with, and which of them waits for you." : {
+    "What your Claude Code and Codex sessions are busy with, and which of them waits for you." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Чим зайняті твої сесії Claude Code і яка з них чекає на тебе."
+            "value" : "Чим зайняті твої сесії Claude Code і Codex і яка з них чекає на тебе."
           }
         }
       }

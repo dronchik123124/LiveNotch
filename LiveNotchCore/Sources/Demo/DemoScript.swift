@@ -104,6 +104,7 @@ extension Preferences {
         stage.music.slider = music.slider
         stage.devices.style = devices.style
         stage.agents.character = agents.character
+        stage.agents.codexCharacter = agents.codexCharacter
         stage.focus.replacesWave = true
         return stage
     }

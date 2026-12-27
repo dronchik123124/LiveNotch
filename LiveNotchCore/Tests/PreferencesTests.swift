@@ -5,6 +5,7 @@ import Testing
 struct PreferencesTests {
     @Test func newInstallsUseClaudeAndSavedCharactersStaySelected() {
         #expect(Preferences().agents.character == "claude")
+        #expect(Preferences().agents.codexCharacter == "codex")
         for name in ["dog", "custom"] {
             var settings = Preferences()
             settings.agents.character = name

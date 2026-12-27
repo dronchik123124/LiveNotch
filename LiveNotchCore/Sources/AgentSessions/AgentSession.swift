@@ -1,4 +1,4 @@
-/// One Claude Code session, as far as its events tell.
+/// One session of Claude Code or Codex, as far as its events tell.
 public struct AgentSession: Equatable, Identifiable, Sendable {
     public enum Activity: Equatable, Sendable {
         /// Open, but nobody has asked for anything yet.
@@ -32,6 +32,7 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
     }
 
     public let id: String
+    public let program: AgentProgram
     public internal(set) var project: String
     public internal(set) var process: Int32?
     public internal(set) var terminal: String?
@@ -67,6 +68,10 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
     /// A plan that this turn has not touched may be left from another one.
     var isPlanCurrent = false
     var isAsleep = false
+    /// The turn that goes on, in the words of Codex.
+    var turn: String?
+    /// A request to the model has failed. If Codex does not try again until then, the turn is over.
+    var failsAt: Double?
     /// When the island began to show what is new. A result that nobody saw is told once more.
     var toldAt: Double
     /// When the last turn ended, until there is something newer to tell.
@@ -79,6 +84,7 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
 
     init(_ message: AgentMessage, at time: Double) {
         id = message.session
+        program = message.program
         project = message.project
         since = time
         toldAt = time
@@ -110,7 +116,10 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
         }
     }
 
-    /// The step of the plan that goes on, while Claude works on it.
+    /// Whether it wants to know something rather than to be allowed something.
+    public var hasQuestion: Bool { activity == .asking && tool.map(Self.questions.contains) == true }
+
+    /// The step of the plan that goes on, while the session works on it.
     public var step: (number: Int, total: Int)? {
         switch activity {
         case .thinking, .working: break

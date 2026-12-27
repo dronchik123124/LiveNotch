@@ -1,6 +1,6 @@
 import Foundation
 
-/// The folder with the helper, its socket and the copies of the settings of Claude Code.
+/// The folder with the helper, its socket and the copies of the files with hooks.
 /// A test copy of the app has another name and so a folder of its own.
 struct AgentFolder {
     let url: URL

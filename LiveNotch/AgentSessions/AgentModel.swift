@@ -21,7 +21,12 @@ final class AgentModel {
     @ObservationIgnored var focus: (AgentSession) -> Void = { _ in }
 
     var lead: AgentSession? { sessions.first }
-    var character: SpriteSheet? { characters.first { $0.id == settings.character } ?? characters.first }
+    /// Whether the rows have to say which program each session belongs to.
+    var isMixed: Bool { Set(sessions.map(\.program)).count > 1 }
+
+    func character(for program: AgentProgram) -> SpriteSheet? {
+        characters.first { $0.id == settings.character(for: program) } ?? characters.first
+    }
 
     /// The card keeps its last sessions while it closes too.
     func follow(_ sessions: [AgentSession]) {

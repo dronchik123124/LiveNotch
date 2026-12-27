@@ -1,4 +1,4 @@
-/// What the island does with Claude Code sessions.
+/// What the island does with the sessions of Claude Code and Codex.
 public struct AgentSettings: Codable, Equatable, Sendable {
     /// Not shorter than the line that says what has happened.
     public static let idleRange: ClosedRange<Double> = 4...60
@@ -18,11 +18,20 @@ public struct AgentSettings: Codable, Equatable, Sendable {
     /// Off when other people can see the screen.
     public var showsProjects = true
     public var showsPuppies = true
-    /// How far Claude's plan is, in the card.
+    /// How far the plan of a session is, in the card.
     public var showsStep = true
+    /// Who stands for a session of Claude Code, and who for one of Codex.
     public var character = "claude"
+    public var codexCharacter = "codex"
 
     public init() {}
+
+    public func character(for program: AgentProgram) -> String {
+        switch program {
+        case .claude: character
+        case .codex: codexCharacter
+        }
+    }
 
     public var peekDuration: Double { Self.peekDuration }
 

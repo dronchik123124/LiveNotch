@@ -117,7 +117,7 @@ private extension Tour {
         case .battery: "The charger, the time until it is full and a warning before it runs out."
         case .devices: "Headphones, keyboards and mice come and go together with their charge."
         case .calendar: "Your next event a few minutes before it starts, with a button to join the call."
-        case .sessions: "What your Claude Code sessions are busy with, and which of them waits for you."
+        case .sessions: "What your Claude Code and Codex sessions are busy with, and which of them waits for you."
         }
     }
 }
@@ -243,7 +243,7 @@ private struct LessonRow: View {
 
 struct SetupPage: View {
     @Environment(AppSettings.self) private var settings
-    @Environment(HookConnection.self) private var connection
+    @Environment(AgentConnections.self) private var connections
     let introduction: Introduction
 
     private var replacesSystem: Bool { settings.preferences.volume.replacesSystem && settings.preferences.brightness.replacesSystem }
@@ -271,9 +271,9 @@ struct SetupPage: View {
                     if settings.preferences.volume.replacesSystem || settings.preferences.brightness.replacesSystem { KeyAccessRow() }
                     RowDivider()
                     CalendarSwitch()
-                    if connection.state != .missing, connection.state != .unknown {
+                    ForEach(connections.all.filter { $0.state != .missing && $0.state != .unknown }, id: \.program) { connection in
                         RowDivider()
-                        sessions
+                        sessions(of: connection)
                     }
                     RowDivider()
                     ToggleRow(
@@ -288,19 +288,26 @@ struct SetupPage: View {
             .frame(width: 500)
         }
         .foregroundStyle(.white)
-        .task { connection.check() }
+        .task { connections.check() }
+        // The person comes back from Codex after they have trusted the hooks
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in connections.check() }
         // The notch above shows what has just been turned on
         .onChange(of: replacesSystem) { _, isOn in if isOn { introduction.answer(.volume) } }
         .onChange(of: settings.preferences.calendar.isOn) { _, isOn in if isOn { introduction.answer(.calendar) } }
-        .onChange(of: connection.isConnected) { _, isOn in if isOn { introduction.answer(.sessions) } }
-        .sheet(isPresented: Binding(get: { connection.preview != nil }, set: { if !$0 { connection.cancel() } })) {
-            if let preview = connection.preview { ConnectionAgreement(preview: preview).frame(width: 460).padding(6) }
+        .onChange(of: connections.all.count(where: \.isConnected)) { old, new in if new > old { introduction.answer(.sessions) } }
+        .sheet(isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking?.cancel() } })) {
+            if let asking, let preview = asking.preview { ConnectionAgreement(connection: asking, preview: preview).frame(width: 460).padding(6) }
         }
     }
 
-    private var sessions: some View {
+    /// The connection that shows what it is going to write.
+    private var asking: HookConnection? { connections.all.first { $0.preview != nil } }
+
+    @ViewBuilder
+    private func sessions(of connection: HookConnection) -> some View {
         SettingsRow(
-            "Agent Sessions", note: "Shows the status of your Claude Code sessions: what they do, and when one of them waits for you.", demo: .sessions
+            "Agent Sessions: \(connection.program.name)",
+            note: "Shows the status of your Claude Code and Codex sessions: what they do, and when one of them waits for you.", demo: .sessions
         ) {
             if connection.isConnected {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(Color(red: 0.30, green: 0.82, blue: 0.50))
@@ -308,6 +315,7 @@ struct SetupPage: View {
                 Button(action: connection.prepare) { LText("Connect") }
             }
         }
+        if connection.state == .untrusted { StatusRow(text: HookConnection.trustText, isTrouble: true) }
     }
 }
 

@@ -1,4 +1,4 @@
-public struct ClaudeVersion: Comparable, Hashable, Sendable, CustomStringConvertible {
+public struct AgentVersion: Comparable, Hashable, Sendable, CustomStringConvertible {
     public var major: Int
     public var minor: Int
     public var patch: Int
@@ -20,7 +20,7 @@ public struct ClaudeVersion: Comparable, Hashable, Sendable, CustomStringConvert
 
     public var description: String { "\(major).\(minor).\(patch)" }
 
-    public static func < (one: ClaudeVersion, other: ClaudeVersion) -> Bool {
+    public static func < (one: AgentVersion, other: AgentVersion) -> Bool {
         (one.major, one.minor, one.patch) < (other.major, other.minor, other.patch)
     }
 }

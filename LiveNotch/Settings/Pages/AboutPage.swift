@@ -30,7 +30,7 @@ struct AboutPage: View {
                 .font(.system(size: 14, weight: .medium))
                 .padding(.top, 8)
             VStack(spacing: 8) {
-                LText("Live Notch turns the black gap at the top of the screen into a small island. It shows the music that plays, the volume and the brightness, the battery, your next event and what your Claude Code sessions are busy with. When there is nothing to say, it stays out of the way.")
+                LText("Live Notch turns the black gap at the top of the screen into a small island. It shows the music that plays, the volume and the brightness, the battery, your next event and what your Claude Code and Codex sessions are busy with. When there is nothing to say, it stays out of the way.")
                 LText("It is a native app written in Swift. Its movements behave like real springs, any of them can be caught halfway, and it never takes the keyboard away while you type.")
             }
             .foregroundStyle(.secondary)

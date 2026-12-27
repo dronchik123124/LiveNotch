@@ -164,7 +164,7 @@ final class IntroductionWindow: NSObject, NSWindowDelegate, Observable {
                 .environment(keys)
                 .environment(calendar)
                 .environment(agents.model)
-                .environment(agents.connection)
+                .environment(agents.connections)
                 .localized(by: settings.localizer)
         )
         content.sizingOptions = []

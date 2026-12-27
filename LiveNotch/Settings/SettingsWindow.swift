@@ -94,7 +94,7 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
                 .environment(music.hub)
                 .environment(music.automation)
                 .environment(agents.model)
-                .environment(agents.connection)
+                .environment(agents.connections)
                 .environment(updates)
                 .environment(introduction)
                 .localized(by: settings.localizer)

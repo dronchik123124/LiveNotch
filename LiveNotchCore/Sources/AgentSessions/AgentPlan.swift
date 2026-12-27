@@ -1,4 +1,4 @@
-/// The list of steps that Claude keeps while it works. It is only ever repeated, never guessed:
+/// The list of steps that Claude or Codex keeps while it works. It is only ever repeated, never guessed:
 /// what the app has not heard from the beginning is not shown.
 struct AgentPlan: Equatable, Sendable {
     enum State: String, Codable, Sendable {
@@ -57,11 +57,12 @@ struct AgentPlan: Equatable, Sendable {
     }
 }
 
-/// The plan tools: of the Claude app, of older versions of Claude Code and of newer ones.
+/// The plan tools: of the Claude app, of older versions of Claude Code, of newer ones and of Codex.
 /// Of their input only the states and the places of the steps are read, never what they are about.
 struct PlanInput: Decodable {
     private static let appTool = "mcp__ccd_turn__update_plan"
-    static let tools: Set = [appTool, "TodoWrite", "TaskCreate", "TaskUpdate"]
+    private static let codexTool = "update_plan"
+    static let tools: Set = [appTool, "TodoWrite", "TaskCreate", "TaskUpdate", codexTool]
     /// All the steps have to fit into one message.
     private static let countLimit = 40
 
@@ -71,6 +72,7 @@ struct PlanInput: Decodable {
 
     private var items: [Item]?
     private var todos: [Item]?
+    private var plan: [Item]?
     private var advance: Bool?
     private var done: [Int]?
     private var start: Int?
@@ -86,6 +88,8 @@ struct PlanInput: Decodable {
             return .move(isNext: advance == true, done: done ?? [], start: start)
         case "TodoWrite":
             return todos.flatMap(Self.list)
+        case Self.codexTool:
+            return plan.flatMap(Self.list)
         case "TaskCreate":
             return task.map { .add(id: $0) }
         case "TaskUpdate":

@@ -2,11 +2,12 @@ import Foundation
 
 /// What the helper tells the app about one event.
 ///
-/// Claude Code gives the helper much more than this: prompts, commands, contents of files, answers.
+/// Claude Code and Codex give the helper much more than this: prompts, commands, contents of files, answers.
 /// Only the fields named in `HookInput` are ever read, the rest is dropped together with the input.
 /// The input of a tool is looked at only when the tool keeps the plan, see `PlanInput`.
 public struct AgentMessage: Codable, Equatable, Sendable {
     public var event: HookEvent
+    public var program = AgentProgram.claude
     public var session: String
     /// When the helper started. Hooks run side by side, so the messages may come in another order.
     public var time: Double
@@ -21,6 +22,10 @@ public struct AgentMessage: Codable, Equatable, Sendable {
     public var reason: String?
     public var failure: AgentFailure?
     public var hasBackgroundTasks = false
+    /// Of a prompt in Codex. One that is added while the turn goes on has the number of that turn.
+    public var turn: String?
+    /// How a request to the model went. Only Codex reports it.
+    public var request: AgentRequest?
     var plan: AgentPlan.Change?
     public var process: Int32?
     public var terminal: String?
@@ -37,23 +42,33 @@ public struct AgentMessage: Codable, Equatable, Sendable {
     private static let lengthLimit = 160
 
     /// - Parameters:
-    ///   - input: what Claude Code wrote to the helper. Some versions leave it empty for background hooks.
+    ///   - input: what the program wrote to the helper. Some versions of Claude Code leave it empty for background hooks.
     ///   - name: the event from the command line, for that case.
-    public init?(input: Data, name: String?, environment: [String: String], folder: String, home: String, time: Double) {
+    ///   - program: who started the helper.
+    ///   - parent: the process of that program, for the ones that do not say it themselves.
+    public init?(
+        input: Data, name: String?, program: AgentProgram = .claude, parent: Int32? = nil, environment: [String: String], folder: String,
+        home: String, time: Double
+    ) {
         let input = (try? JSONDecoder().decode(HookInput.self, from: input)) ?? HookInput()
+        // Codex may have been started by Claude Code, and then these are about another session
+        let environment = program == .claude ? environment : environment.filter { !$0.key.hasPrefix("CLAUDE_") }
         guard
             let event = (input.event ?? name).flatMap(HookEvent.init(rawValue:)),
             let session = input.session ?? environment["CLAUDE_CODE_SESSION_ID"], !session.isEmpty
         else { return nil }
+        // Codex keeps no record of the chats it has with itself, such as the one that finds a title
+        if program == .codex, !input.hasTranscript { return nil }
         self.init(event, session: Self.short(session), time: time)
+        self.program = program
         // The project folder stays the same when Claude goes to another one
         project = Self.name(of: environment["CLAUDE_PROJECT_DIR"] ?? input.folder ?? folder, home: home)
-        tool = input.tool.map(Self.short)
+        tool = input.tool.map { Self.short(program == .codex ? Self.withoutNamespace($0) : $0) }
         toolUse = input.toolUse.map(Self.short)
         agent = input.agent.map(Self.short)
         agentType = input.agentType.map(Self.short)
         hasBackgroundTasks = input.hasBackgroundTasks
-        process = environment["CLAUDE_PID"].flatMap(Int32.init)
+        process = environment["CLAUDE_PID"].flatMap(Int32.init) ?? parent
         terminal = environment["TERM_PROGRAM"].map(Self.short)
         app = environment["__CFBundleIdentifier"].map(Self.short)
         switch event {
@@ -62,9 +77,17 @@ public struct AgentMessage: Codable, Equatable, Sendable {
         case .sessionEnd, .interrupt: reason = input.reason.map(Self.short)
         // After a tool the same field holds what the tool printed
         case .postToolUse where input.agent == nil: plan = input.plan
+        case .userPromptSubmit: turn = input.turn.map(Self.short)
+        case .postModelRequest: request = input.status.flatMap(AgentRequest.init(rawValue:))
         case .stopFailure: failure = input.error.flatMap(AgentFailure.init(rawValue:)) ?? .unknown
         default: break
         }
+    }
+
+    /// Codex puts the group of a tool right before its name, as in "collaborationspawn_agent".
+    private static func withoutNamespace(_ tool: String) -> String {
+        guard !tool.hasPrefix("mcp__") else { return tool }
+        return AgentSession.codexTools.first { tool.hasSuffix($0) } ?? tool
     }
 
     private static func short(_ text: String) -> String { String(text.prefix(lengthLimit)) }
@@ -75,6 +98,13 @@ public struct AgentMessage: Codable, Equatable, Sendable {
         if folder == (home as NSString).standardizingPath { return "~" }
         return short((folder as NSString).lastPathComponent)
     }
+}
+
+/// How a request to the model went. An error is not the end yet, Codex tries several times.
+public enum AgentRequest: String, Codable, Sendable {
+    case completed
+    case failed
+    case cancelled
 }
 
 /// Why a turn ended badly. The words of the error itself are never read.
@@ -105,6 +135,9 @@ private struct HookInput: Decodable {
     var source: String?
     var reason: String?
     var error: String?
+    var turn: String?
+    var status: String?
+    var hasTranscript = false
     var hasBackgroundTasks = false
     var plan: AgentPlan.Change?
 
@@ -117,7 +150,9 @@ private struct HookInput: Decodable {
         case notification = "notification_type"
         case agent = "agent_id"
         case agentType = "agent_type"
-        case source, reason, error
+        case source, reason, error, status
+        case turn = "turn_id"
+        case transcript = "transcript_path"
         case backgroundTasks = "background_tasks"
         case toolInput = "tool_input"
         case toolResponse = "tool_response"
@@ -144,6 +179,10 @@ private struct HookInput: Decodable {
         source = text(.source)
         reason = text(.reason)
         error = text(.error)
+        turn = text(.turn)
+        status = text(.status)
+        // Only whether there is one, not where it lies
+        hasTranscript = text(.transcript) != nil
         // Only whether there are any, not what they are
         let tasks = try? fields.nestedUnkeyedContainer(forKey: .backgroundTasks)
         hasBackgroundTasks = tasks.map { !$0.isAtEnd } ?? false

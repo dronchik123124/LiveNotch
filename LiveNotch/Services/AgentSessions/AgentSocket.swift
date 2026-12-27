@@ -1,7 +1,7 @@
 import LiveNotchCore
 import Foundation
 
-/// Hears what the helper says about Claude Code sessions.
+/// Hears what the helper says about the sessions.
 ///
 /// Any program of the same user can write here, so a message is only something to show. Nothing is ever done because of it.
 @MainActor
