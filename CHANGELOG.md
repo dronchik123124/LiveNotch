@@ -2,6 +2,14 @@
 
 Every version that can be downloaded, the newest first. The numbers follow [semantic versioning](https://semver.org).
 
+## 1.1.0 - 2026-12-27
+
+- **Codex in Agent Sessions,** from the ChatGPT app and from the terminal, with a character of its own. Sessions of Claude Code and Codex share one card.
+- **Limits:** how much of the five hours and of the week is used up, for Claude Code and Codex, in the card and in the settings.
+- New versions are looked for once a day unless you turn that off. If you have used 1.0.0, your choice stays as it was: the switch is on the About page.
+- The preview with sample sessions is gone from the settings.
+- The Ukrainian texts call the notch "острівець".
+
 ## 1.0.0 - 2026-12-24
 
 The first release.
