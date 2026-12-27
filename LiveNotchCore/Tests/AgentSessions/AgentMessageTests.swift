@@ -27,7 +27,7 @@ struct AgentMessageTests {
             #expect(sent.components(separatedBy: Self.secret).count - 1 == (words[event] == nil ? 0 : 1), "\(event)")
             #expect(message.project == "Shop")
             #expect(message.tool == "Bash")
-            #expect(message.hasBackgroundTasks)
+            #expect(message.background == .commands)
         }
     }
 
@@ -99,7 +99,27 @@ struct AgentMessageTests {
         #expect(message?.session == "s")
         #expect(message?.tool == nil)
         #expect(message?.agent == nil)
-        #expect(message?.hasBackgroundTasks == false)
+        #expect(message?.background == nil)
+    }
+
+    @Test func ofTheBackgroundOnlyTheKindGetsThrough() {
+        func background(_ tasks: String) -> AgentBackground? { message("{\"hook_event_name\":\"Stop\",\"session_id\":\"s\",\"background_tasks\":\(tasks)}")?.background }
+        #expect(background("[]") == nil)
+        #expect(background(#"[{"type":"shell"},{"type":"monitor"}]"#) == .commands)
+        #expect(background(#"[{"type":"shell"},{"type":"subagent"}]"#) == .agents)
+        #expect(background(#"[{"type":"something new"}]"#) == .agents)
+    }
+
+    @Test func ofAQuestionOnlyItsPresenceGetsThrough() throws {
+        func sent(_ input: String, agent: String = "") -> AgentMessage? {
+            message("{\"hook_event_name\":\"PreToolUse\",\"session_id\":\"s\",\"tool_name\":\"mcp__ccd_turn__wrap_up\",\"tool_input\":\(input)\(agent)}")
+        }
+        let question = try #require(sent("{\"ask\":\"\(Self.secret)\",\"recap\":\"\(Self.secret)\"}"))
+        #expect(question.asksAtEnd)
+        #expect(!String(decoding: try JSONEncoder().encode(question), as: UTF8.self).contains(Self.secret))
+        #expect(sent(#"{"recap":"x"}"#)?.asksAtEnd == false)
+        #expect(sent(#"{"ask":""}"#)?.asksAtEnd == false)
+        #expect(sent(#"{"ask":"x"}"#, agent: #","agent_id":"a""#)?.asksAtEnd == false)
     }
 
     @Test func onlyKnownErrorsAreNamed() {

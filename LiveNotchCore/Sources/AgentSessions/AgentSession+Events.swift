@@ -8,6 +8,8 @@ extension AgentSession {
     static let helperMemory = 60.0
     /// How long Codex may be silent after a failed request. It waits up to four seconds before it tries again.
     static let patience = 6.0
+    /// How long a command in the background keeps a session busy. A longer one is probably a server.
+    static let backgroundPatience = 3 * 60.0
     /// Starts a subagent, or waits for one in Codex. Older versions of Claude Code call it Task.
     static let helperTools: Set = ["Agent", "Task", "wait_agent"]
     /// They ask by themselves, and usually no permission is requested for them.
@@ -153,9 +155,15 @@ extension AgentSession {
             notice(message)
 
         case .stop:
-            endTurn(as: .done, at: message.time)
-            hasBackgroundTasks = message.hasBackgroundTasks
-            if !hasBackgroundTasks { dismissHelpers() }
+            let asks = leavesQuestion, start = turnStarted
+            // A question needs the person now, whatever else goes on
+            endTurn(as: message.background == nil || asks ? .done : .background, at: message.time)
+            leavesQuestion = asks
+            if base == .background {
+                turnStarted = start
+                restsAt = message.background == .commands ? time + Self.backgroundPatience : nil
+            }
+            if message.background == nil { dismissHelpers() }
 
         case .stopFailure:
             endTurn(as: .failed, at: message.time)
@@ -187,6 +195,14 @@ extension AgentSession {
         }
     }
 
+    /// What runs in the background is not worth waiting for any more, and the answer is there.
+    mutating func rest(at time: Double) {
+        endTurn(as: .done, at: newest)
+        since = time
+        resultAt = time
+        tell(at: time)
+    }
+
     /// Nobody has tried again, so the last error was the end.
     mutating func giveUp(at time: Double) {
         endTurn(as: .failed, at: newest)
@@ -208,6 +224,7 @@ extension AgentSession {
     /// The start or the end of a tool, in whatever order they come.
     private mutating func followCall(_ message: AgentMessage) {
         guard let tool = message.tool else { return }
+        if message.asksAtEnd { leavesQuestion = true }
         switch message.event {
         case .preToolUse:
             if let id = message.toolUse, endedCalls.remove(id) != nil { return }
@@ -234,7 +251,8 @@ extension AgentSession {
         calls = []
         endedCalls = []
         failure = nil
-        hasBackgroundTasks = false
+        leavesQuestion = false
+        restsAt = nil
         turnStarted = nil
         failsAt = nil
         requests.removeAll { $0.agent == nil }
@@ -283,7 +301,9 @@ extension AgentSession {
             // Old versions say nothing when Esc is pressed, and then this is the first sign that the turn is over.
             // It does not come while a subagent still works in the background
             guard base != .failed else { return }
-            endTurn(as: base == .done ? .done : .idle, at: message.time)
+            let asks = leavesQuestion
+            endTurn(as: base == .done || base == .background ? .done : .idle, at: message.time)
+            leavesQuestion = asks
             dismissHelpers()
         default:
             break

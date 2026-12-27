@@ -81,6 +81,7 @@ public struct AgentSessions: Equatable, Sendable {
         }
         let requests = all[index].requests
         let wasFailed = all[index].activity == .failed
+        let wasInBackground = all[index].activity == .background
         let wasDone = all[index].activity == .done && !all[index].isCardOnly
         all[index].follow(message, at: time)
         let session = all[index]
@@ -89,6 +90,8 @@ public struct AgentSessions: Equatable, Sendable {
         switch message.event {
         case .userPromptSubmit: events.append(.started)
         case .stop where session.activity == .done && !wasDone: events.append(.finished(session))
+        // Nobody has typed anything for a minute, and no agent works
+        case .notification where session.activity == .done && wasInBackground: events.append(.finished(session))
         case .stopFailure where session.activity == .failed && !wasFailed: events.append(.failed(session))
         default: break
         }
@@ -115,10 +118,15 @@ public struct AgentSessions: Equatable, Sendable {
         all.removeAll { session in Self.end(of: session).map { time >= $0 } ?? false }
         let missed = lookForPerson(at: time)
         var failed: [String] = []
+        var rested: [String] = []
         for index in all.indices {
             if let moment = all[index].failsAt, time >= moment {
                 all[index].giveUp(at: time)
                 failed.append(all[index].id)
+            }
+            if let moment = all[index].restsAt, time >= moment {
+                all[index].rest(at: time)
+                rested.append(all[index].id)
             }
             all[index].helpers = all[index].helpers.filter { time < $0.value + Self.helperLife }
             if let settled = settledStart(of: all[index]), time >= settled { all[index].base = .idle }
@@ -129,7 +137,7 @@ public struct AgentSessions: Equatable, Sendable {
             if let end = islandEnd(of: all[index]), time >= end { all[index].isCardOnly = true }
             if let end = stayEnd(of: all[index]), time >= end { all[index].isForgotten = true }
         }
-        let failures = all.filter { failed.contains($0.id) }.map(Event.failed)
+        let failures = all.filter { failed.contains($0.id) }.map(Event.failed) + all.filter { rested.contains($0.id) }.map(Event.finished)
         return refresh() + (missed.map { [$0] } ?? []) + failures + (wasAsking && !isAsking ? [.answered] : [])
     }
 
@@ -190,7 +198,7 @@ public struct AgentSessions: Equatable, Sendable {
 
     private func deadlines(of session: AgentSession) -> [Double] {
         var moments = [
-            Self.end(of: session), session.failsAt, settledStart(of: session), napStart(of: session), islandEnd(of: session), stayEnd(of: session),
+            Self.end(of: session), session.failsAt, session.restsAt, settledStart(of: session), napStart(of: session), islandEnd(of: session), stayEnd(of: session),
         ].compactMap(\.self)
         // Then it will be clear whether anybody is there
         if isUnseen(session), !isAway, let lastTouch { moments.append(lastTouch + Self.absence) }
@@ -209,7 +217,7 @@ public struct AgentSessions: Equatable, Sendable {
     private func napStart(of session: AgentSession) -> Double? {
         switch session.activity {
         case .asking, .leaving, .asleep: nil
-        case .thinking, .working: session.heard + Self.longWork
+        case .thinking, .working, .background: session.heard + Self.longWork
         case .done where isAway && isUnseen(session), .failed where isAway && isUnseen(session): nil
         case .failed: max(session.heard, session.toldAt) + Self.errorLife
         default: max(session.heard, session.toldAt) + idleDuration + Self.waiting
@@ -220,7 +228,7 @@ public struct AgentSessions: Equatable, Sendable {
     private func islandEnd(of session: AgentSession) -> Double? {
         switch session.activity {
         case _ where session.isCardOnly || session.isForgotten || session.isRecalled: nil
-        case .asking, .leaving, .thinking, .working, .failed: nil
+        case .asking, .leaving, .thinking, .working, .background, .failed: nil
         // Nothing has happened in it, so there is nothing to tell for long
         case .ready, .stopped: session.toldAt + idleDuration
         case .done where isAway && isUnseen(session): nil
@@ -232,7 +240,7 @@ public struct AgentSessions: Equatable, Sendable {
         let start = max(session.heard, session.toldAt)
         return switch session.activity {
         case _ where session.isForgotten || isUnseen(session): nil
-        case .asking, .leaving, .thinking, .working: nil
+        case .asking, .leaving, .thinking, .working, .background: nil
         // The last thing it did may have taken longer than the whole stay
         case .asleep: max(start + stay, session.since + Self.sleeping)
         case .failed: start + max(stay, Self.errorLife + Self.sleeping)

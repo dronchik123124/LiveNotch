@@ -46,7 +46,8 @@ extension AgentSession {
         case .working(.web): .look
         case .working(.other): .work
         case .asking: .ask
-        case .done: .done
+        case .background: .work
+        case .done: leavesQuestion ? .ask : .done
         case .idle: .ball
         case .failed: .fail
         case .stopped: .halt

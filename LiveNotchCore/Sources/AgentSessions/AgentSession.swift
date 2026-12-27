@@ -5,6 +5,8 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
         case ready
         case thinking
         case working(AgentWork)
+        /// The turn has ended, but something it has started still runs.
+        case background
         /// Waits for a permission or an answer.
         case asking
         case done
@@ -38,7 +40,10 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
     public internal(set) var terminal: String?
     public internal(set) var app: String?
     public internal(set) var failure: AgentFailure?
-    public internal(set) var hasBackgroundTasks = false
+    /// The last turn has ended with a question.
+    public internal(set) var leavesQuestion = false
+    /// When to stop waiting for commands in the background.
+    var restsAt: Double?
     /// When `activity` became what it is.
     public internal(set) var since: Double
     public internal(set) var turnStarted: Double?
@@ -102,7 +107,7 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
 
     public var isBusy: Bool {
         switch activity {
-        case .thinking, .working, .asking: true
+        case .thinking, .working, .background, .asking: true
         default: false
         }
     }
@@ -139,7 +144,7 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
         switch activity {
         case .asking: 0
         case .failed: 1
-        case .thinking, .working: 2
+        case .thinking, .working, .background: 2
         case .done: 3
         case .leaving: 4
         case .ready, .stopped: 5

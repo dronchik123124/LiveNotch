@@ -207,10 +207,10 @@ struct AgentSessionsTests {
         send(.userPromptSubmit)
         send(.subagentStart) { $0.agent = "x"; $0.agentType = "Explore" }
         tool(.permissionRequest, "Bash", agent: "x")
-        #expect(send(.stop) { $0.hasBackgroundTasks = true } == [])
+        #expect(send(.stop) { $0.background = .agents } == [])
         #expect(lead?.activity == .asking)
         #expect(send(.subagentStop) { $0.agent = "x"; $0.agentType = "Explore" } == [.answered])
-        #expect(lead?.activity == .done)
+        #expect(lead?.activity == .background)
     }
 
     @Test mutating func subagentsAreCountedByNameAndNotByNumberOfEvents() {
@@ -254,11 +254,48 @@ struct AgentSessionsTests {
     @Test mutating func backgroundTasksKeepTheirPuppiesAfterTheTurn() {
         send(.userPromptSubmit)
         send(.subagentStart) { $0.agent = "x"; $0.agentType = "Explore" }
-        send(.stop) { $0.hasBackgroundTasks = true }
+        send(.stop) { $0.background = .agents }
         #expect(lead?.helperCount == 1)
-        #expect(lead?.hasBackgroundTasks == true)
+        #expect(lead?.activity == .background)
         send(.stop)
         #expect(lead?.helperCount == 0)
+    }
+
+    @Test mutating func aTurnIsNotOverWhileItsAgentsWork() {
+        send(.userPromptSubmit)
+        let start = lead?.clockStart
+        #expect(send(.stop) { $0.background = .agents } == [])
+        #expect(lead?.clockStart == start)
+        #expect(wait(10 * 60) == [])
+        #expect(lead?.activity == .background)
+        tool(.preToolUse, "Read")
+        #expect(lead?.activity == .working(.read))
+        #expect(send(.stop).contains { if case .finished = $0 { true } else { false } })
+    }
+
+    @Test mutating func aServerInTheBackgroundDoesNotHideTheAnswerForLong() {
+        send(.userPromptSubmit)
+        send(.stop) { $0.background = .commands }
+        #expect(wait(AgentSession.backgroundPatience - 1) == [])
+        #expect(wait(2).contains { if case .finished = $0 { true } else { false } })
+        #expect(lead?.activity == .done)
+        send(.userPromptSubmit)
+        send(.stop) { $0.background = .commands }
+        #expect(send(.notification, after: 60) { $0.notification = "idle_prompt" }.contains { if case .finished = $0 { true } else { false } })
+        #expect(send(.notification, after: 5) { $0.notification = "idle_prompt" } == [])
+    }
+
+    @Test mutating func aQuestionAtTheEndCallsThePerson() {
+        send(.userPromptSubmit)
+        send(.preToolUse) { $0.tool = "mcp__ccd_turn__wrap_up"; $0.toolUse = "w"; $0.asksAtEnd = true }
+        tool(.postToolUse, "mcp__ccd_turn__wrap_up", "w")
+        let events = send(.stop) { $0.background = .agents }
+        guard case .finished(let session) = events.last else { return #expect(Bool(false)) }
+        #expect(session.leavesQuestion)
+        #expect(session.pose == .ask)
+        send(.userPromptSubmit)
+        send(.stop)
+        #expect(lead?.leavesQuestion == false)
     }
 
     @Test mutating func aLateEventTellsNothingNew() {
@@ -444,7 +481,7 @@ struct AgentSessionsTests {
 
     @Test mutating func anotherAnswerWithoutAPromptIsNewsToo() {
         send(.userPromptSubmit)
-        send(.stop) { $0.hasBackgroundTasks = true }
+        send(.stop)
         #expect(send(.stop, after: 5) == [])
         #expect(wait(sessions.farewell) == [.vanished])
         let events = send(.stop)
@@ -455,7 +492,7 @@ struct AgentSessionsTests {
     @Test mutating func aBackgroundAgentDoesNotBringAFinishedSessionBack() {
         send(.userPromptSubmit)
         tool(.subagentStart, "", agent: "x")
-        send(.stop) { $0.hasBackgroundTasks = true }
+        send(.stop)
         wait(sessions.farewell)
         #expect(tool(.preToolUse, "Bash", agent: "x") == [])
         #expect(tool(.permissionRequest, "Bash", agent: "x").first == .appeared)

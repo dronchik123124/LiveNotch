@@ -15,8 +15,8 @@ extension AgentSession {
         case .asking where hasQuestion: "Has a question for you"
         case .asking where tool != nil: "Needs your permission"
         case .asking: "Waits for your answer"
-        case .done where hasBackgroundTasks: "Done, background tasks go on"
-        case .done: "Done"
+        case .background: "Works in the background"
+        case .done: leavesQuestion ? "Has a question for you" : "Done"
         case .idle: "Waits for you"
         case .failed: failure?.words ?? "Stopped by an error"
         case .stopped: "Stopped"
@@ -24,9 +24,6 @@ extension AgentSession {
         case .leaving: "Bye"
         }
     }
-
-    /// The same for the narrow line under the closed island.
-    var headline: LocalizedStringResource { activity == .done ? "Done" : status }
 
     /// The tool as the person knows it. A tool of a server carries the whole way to it in its name.
     var toolName: String? {
@@ -44,7 +41,8 @@ extension AgentSession {
         case .working(.web): "globe"
         case .working(.other): "wrench.and.screwdriver.fill"
         case .asking: "hand.raised.fill"
-        case .done, .idle: "checkmark"
+        case .background: "hourglass"
+        case .done, .idle: leavesQuestion ? "questionmark.bubble.fill" : "checkmark"
         case .failed: "exclamationmark.triangle.fill"
         case .stopped: "stop.fill"
         case .asleep: "moon.fill"
@@ -56,8 +54,8 @@ extension AgentSession {
         switch activity {
         case .asking: .orange
         case .failed: Color(red: 1, green: 0.42, blue: 0.38)
-        case .done: Color(red: 0.42, green: 0.85, blue: 0.5)
-        case .thinking, .working: .white.opacity(0.85)
+        case .done: leavesQuestion ? .orange : Color(red: 0.42, green: 0.85, blue: 0.5)
+        case .background, .thinking, .working: .white.opacity(0.85)
         case .ready, .idle, .stopped, .asleep, .leaving: .white.opacity(0.4)
         }
     }

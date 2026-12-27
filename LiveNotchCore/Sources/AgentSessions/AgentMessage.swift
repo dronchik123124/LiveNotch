@@ -21,7 +21,10 @@ public struct AgentMessage: Codable, Equatable, Sendable {
     public var source: String?
     public var reason: String?
     public var failure: AgentFailure?
-    public var hasBackgroundTasks = false
+    /// What still runs when a turn ends.
+    public var background: AgentBackground?
+    /// The turn is about to end with a question. Only the Claude app has a tool for that, and only whether there is one is read.
+    public var asksAtEnd = false
     /// Of a prompt in Codex. One that is added while the turn goes on has the number of that turn.
     public var turn: String?
     /// How a request to the model went. Only Codex reports it.
@@ -67,7 +70,8 @@ public struct AgentMessage: Codable, Equatable, Sendable {
         toolUse = input.toolUse.map(Self.short)
         agent = input.agent.map(Self.short)
         agentType = input.agentType.map(Self.short)
-        hasBackgroundTasks = input.hasBackgroundTasks
+        background = input.background
+        asksAtEnd = input.agent == nil && input.asksAtEnd
         process = environment["CLAUDE_PID"].flatMap(Int32.init) ?? parent
         terminal = environment["TERM_PROGRAM"].map(Self.short)
         app = environment["__CFBundleIdentifier"].map(Self.short)
@@ -98,6 +102,14 @@ public struct AgentMessage: Codable, Equatable, Sendable {
         if folder == (home as NSString).standardizingPath { return "~" }
         return short((folder as NSString).lastPathComponent)
     }
+}
+
+/// The work that goes on after a turn. Claude goes on by itself when it is over.
+public enum AgentBackground: String, Codable, Sendable {
+    /// Agents and the like, which come to an end.
+    case agents
+    /// Only commands. One of them may be a server that never ends.
+    case commands
 }
 
 /// How a request to the model went. An error is not the end yet, Codex tries several times.
@@ -138,7 +150,8 @@ private struct HookInput: Decodable {
     var turn: String?
     var status: String?
     var hasTranscript = false
-    var hasBackgroundTasks = false
+    var background: AgentBackground?
+    var asksAtEnd = false
     var plan: AgentPlan.Change?
 
     private enum Key: String, CodingKey {
@@ -156,6 +169,13 @@ private struct HookInput: Decodable {
         case backgroundTasks = "background_tasks"
         case toolInput = "tool_input"
         case toolResponse = "tool_response"
+    }
+
+    private struct BackgroundTask: Decodable { var type: String? }
+
+    private struct Question: Decodable {
+        static let tool = "mcp__ccd_turn__wrap_up"
+        var ask: String?
     }
 
     private struct TaskResponse: Decodable {
@@ -183,9 +203,11 @@ private struct HookInput: Decodable {
         status = text(.status)
         // Only whether there is one, not where it lies
         hasTranscript = text(.transcript) != nil
-        // Only whether there are any, not what they are
-        let tasks = try? fields.nestedUnkeyedContainer(forKey: .backgroundTasks)
-        hasBackgroundTasks = tasks.map { !$0.isAtEnd } ?? false
+        // Only their kinds, not what they are about
+        if let tasks = try? fields.decode([BackgroundTask].self, forKey: .backgroundTasks), !tasks.isEmpty {
+            background = tasks.allSatisfy { ["shell", "monitor"].contains($0.type) } ? .commands : .agents
+        }
+        if tool == Question.tool { asksAtEnd = (try? fields.decode(Question.self, forKey: .toolInput))?.ask?.isEmpty == false }
         if let tool, PlanInput.tools.contains(tool), let input = try? fields.decode(PlanInput.self, forKey: .toolInput) {
             let created = tool == "TaskCreate" ? try? fields.decode(TaskResponse.self, forKey: .toolResponse) : nil
             plan = input.change(by: tool, task: created?.task.id)

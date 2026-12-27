@@ -90,7 +90,7 @@ struct AgentLine: View {
 
     private func details(_ session: AgentSession) -> Text {
         let tool = session.toolName.map { ": " + $0 } ?? ""
-        return Text(verbatim: "\u{2002}" + localizer(session.headline) + tool).fontWeight(.medium).foregroundStyle(.white.opacity(0.6))
+        return Text(verbatim: "\u{2002}" + localizer(session.status) + tool).fontWeight(.medium).foregroundStyle(.white.opacity(0.6))
     }
 }
 
