@@ -24,7 +24,7 @@ extension AgentSession {
 
     mutating func follow(_ message: AgentMessage, at time: Double) {
         // A command of Codex can outlive its turn, and its end comes when nobody waits for it any more
-        if program == .codex, message.event == .postToolUse, message.agent == nil, !isBusy { return }
+        if program == .codex, message.event == .postToolUse, message.agent == nil, !isBusy, requests.isEmpty { return }
         let before = activity, wasAwake = awake
         // Hooks run side by side, and an earlier one may finish later. It tells nothing new.
         let isLate = message.time < newest
@@ -49,7 +49,12 @@ extension AgentSession {
         if message.tool == Self.openQuestion {
             if message.event == .preToolUse, message.time > turnEdge { ask(message) }
         } else if message.event == .permissionRequest {
-            if !isLate || newest - message.time < Self.batch { ask(message) }
+            if program == .codex, process != nil, !Self.questions.contains(message.tool ?? "") {
+                // If the command has already returned, even its permission hook is old news.
+                if !isLate || message.agent != nil || calls.contains(where: { $0.tool == message.tool }) { watchApproval(message) }
+            } else if !isLate || newest - message.time < Self.batch {
+                ask(message)
+            }
         } else if let agent = message.agent {
             followHelper(agent, message, at: time)
         } else if !isLate {
@@ -187,6 +192,7 @@ extension AgentSession {
             // Codex says nothing about a tool that could not start, but the model does not answer before its tools are through
             if message.request == .completed {
                 calls.removeAll { message.time - $0.time > Self.batch }
+                requests.removeAll { $0.approval != nil && $0.agent == nil && message.time - $0.time > Self.batch }
                 base = work
             }
 
@@ -279,10 +285,17 @@ extension AgentSession {
     private mutating func settle(_ message: AgentMessage) {
         switch message.event {
         case .preToolUse:
-            requests.removeAll { $0.agent == message.agent && $0.tool != Self.openQuestion && message.time - $0.time > Self.batch }
+            requests.removeAll {
+                $0.agent == message.agent && $0.approval == nil && $0.tool != Self.openQuestion && message.time - $0.time > Self.batch
+            }
+            if program == .codex, process != nil { watchApproval(message) }
         case .postToolUse, .postToolUseFailure:
             // Two calls of one tool may wait side by side. Their requests look the same, so any one of them will do
-            let own = requests.indices.filter { requests[$0].agent == message.agent && requests[$0].time <= message.time }
+            let own = requests.indices.filter {
+                let request = requests[$0]
+                if let id = request.approval?.call, let other = message.toolUse, id != other { return false }
+                return request.agent == message.agent && request.time <= message.time
+            }
             let answered = own.first { requests[$0].tool == message.tool } ?? own.first { requests[$0].tool == nil }
             if let answered { requests.remove(at: answered) }
         default:

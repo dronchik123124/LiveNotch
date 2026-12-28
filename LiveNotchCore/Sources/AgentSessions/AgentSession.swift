@@ -25,6 +25,8 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
         /// Nothing when only a notification told about it.
         var tool: String?
         var time: Double
+        var approval: CodexApproval?
+        var isVisible: Bool { approval?.isWaiting ?? true }
     }
 
     struct Call: Equatable, Sendable {
@@ -102,7 +104,7 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
     /// The same without the nap.
     var awake: Activity {
         if base == .leaving { return .leaving }
-        return requests.isEmpty ? base : .asking
+        return requests.contains(where: \.isVisible) ? .asking : base
     }
 
     public var isBusy: Bool {
@@ -115,7 +117,7 @@ public struct AgentSession: Equatable, Identifiable, Sendable {
     /// The tool that runs or waits for a permission.
     public var tool: String? {
         switch activity {
-        case .asking: requests.last?.tool
+        case .asking: requests.last(where: \.isVisible)?.tool
         case .working: calls.last?.tool
         default: nil
         }

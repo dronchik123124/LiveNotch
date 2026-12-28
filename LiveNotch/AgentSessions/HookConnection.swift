@@ -63,7 +63,7 @@ final class HookConnection {
     @ObservationIgnored fileprivate var isHelperFree: () -> Bool = { true }
     @ObservationIgnored private let folder: AgentFolder
     /// Where the program keeps its settings.
-    @ObservationIgnored private let home: URL
+    @ObservationIgnored let home: URL
     @ObservationIgnored private let hooks: HookFile
     @ObservationIgnored private let helper: HookHelper
     @ObservationIgnored private var events: [HookEvent] = []

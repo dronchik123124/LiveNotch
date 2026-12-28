@@ -27,6 +27,7 @@ final class AgentCenter {
     private var pace = AgentPace()
     private var update: ObservedUpdate<Wanted>?
     private var nextCheck: Task<Void, Never>?
+    private var approvalCheck: Task<Void, Never>?
     /// The ones whose limits are asked for.
     private var programs: Set<AgentProgram> = []
     /// Looked up once for each process, the way to the window does not change.
@@ -65,7 +66,11 @@ final class AgentCenter {
         } apply: { [unowned self] in follow($0) }
     }
 
-    func stop() { socket.stop() }
+    func stop() {
+        socket.stop()
+        approvalCheck?.cancel()
+        approvalCheck = nil
+    }
 
     private func follow(_ wanted: Wanted) {
         if model.settings != wanted.agents { model.settings = wanted.agents }
@@ -143,6 +148,8 @@ final class AgentCenter {
         findOwners(of: shown)
         display(pace.follow(shown, at: time))
         processes.follow(sessions.processes)
+        // A turn can answer the question and report its result in the same event.
+        if events.contains(.answered) { send(.attentionResolved) }
         for event in events {
             switch event {
             case .appeared: send(.activityStarted(.agentSessions))
@@ -152,7 +159,7 @@ final class AgentCenter {
                 send(.attentionRequested)
                 if model.settings.soundsRequests, !settings.isPaused, !isQuiet() { AgentSound.play() }
                 if model.settings.peeksRequests { tell(session) }
-            case .answered: send(.attentionResolved)
+            case .answered: break
             case .finished(let session):
                 send(.activityChanged(.agentSessions))
                 if model.settings.peeksResults { tell(session) }
@@ -168,6 +175,29 @@ final class AgentCenter {
         }
         touches.listen(sessions.awaitsTouch)
         planCheck()
+        watchApprovals()
+    }
+
+    private func watchApprovals() {
+        guard connections.codex.isListening, !sessions.codexProcesses.isEmpty else {
+            approvalCheck?.cancel()
+            approvalCheck = nil
+            return
+        }
+        guard approvalCheck == nil else { return }
+        let folder = connections.codex.home
+        approvalCheck = Task { [weak self] in
+            while (try? await Task.sleep(for: .milliseconds(300))) != nil, let self {
+                let processes = sessions.codexProcesses
+                let signals = await Task.detached(priority: .utility) {
+                    CodexSignal.recent(in: folder, processes: processes, at: Date.now.timeIntervalSince1970)
+                }.value
+                guard !Task.isCancelled else { return }
+                let previous = sessions
+                let events = sessions.receive(signals, at: time)
+                if sessions != previous { report(events) }
+            }
+        }
     }
 
     private func tell(_ session: AgentSession) {

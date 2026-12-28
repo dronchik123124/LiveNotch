@@ -47,7 +47,7 @@ extension IslandState {
         case .attentionResolved:
             guard attention != .none else { return [] }
             attention = .none
-            return [.cancelTimer(.calmDown)]
+            return [.cancelTimer(.calmDown)] + endPeek(of: .agentSessions)
 
         default:
             return []

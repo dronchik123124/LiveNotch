@@ -100,6 +100,16 @@ struct OverlayStateTests: IslandStateSuite {
         #expect(state.overlay == nil)
     }
 
+    @Test mutating func answeringDismissesBothVisibleAndQueuedPermissionPeeks() {
+        let call = Overlay.peek(.agentSessions)
+        send(.activityStarted(.agentSessions), .attentionRequested, .overlay(call, seconds: 3), .attentionResolved)
+        #expect(state.overlay == nil)
+        send(.overlay(Self.volume, seconds: 1), .attentionRequested, .overlay(call, seconds: 3), .attentionResolved)
+        #expect(state.overlay == Self.volume)
+        send(.timerFired(.overlay))
+        #expect(state.overlay == nil)
+    }
+
     /// A click, a swipe, a pointer that rests, one that comes back, and the button on the Motion page.
     @Test(arguments: [
         [.clicked], [.swiped(.down)], [.pointerEntered, .timerFired(.openOnHover)], [.preview(.open)],

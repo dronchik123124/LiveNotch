@@ -39,6 +39,145 @@ struct CodexSessionTests {
 
     var lead: AgentSession? { sessions.sessions.first }
 
+    private static let computer = "mcp__cua_repl__js"
+
+    @discardableResult
+    mutating func signal(_ kind: CodexSignal.Kind, process: Int32 = 1) -> [AgentSessions.Event] {
+        sessions.receive([CodexSignal(process: process, kind: kind, time: now)], at: now + 0.3)
+    }
+
+    @Test mutating func automaticReviewDoesNotCallThePersonEvenForALongCommand() {
+        send(.userPromptSubmit)
+        send(.preToolUse, "Bash")
+        #expect(send(.permissionRequest, "Bash", after: 0.01).isEmpty)
+        #expect(lead?.activity == .working(.run))
+        #expect(signal(.automatic).isEmpty)
+        #expect(sessions.codexProcesses.isEmpty)
+        #expect(wait(30).isEmpty)
+        #expect(lead?.activity == .working(.run))
+        #expect(send(.postToolUse, "Bash").isEmpty)
+    }
+
+    @Test mutating func anAnswerClearsTheRequestWhileTheCommandStillRuns() {
+        send(.preToolUse, "Bash")
+        send(.permissionRequest, "Bash")
+        #expect(signal(.waiting, process: 2).isEmpty)
+        #expect(signal(.waiting).count == 1)
+        #expect(lead?.activity == .asking)
+        #expect(signal(.waiting).isEmpty)
+        wait(1)
+        #expect(signal(.resolved) == [.answered])
+        #expect(lead?.activity == .working(.run))
+        #expect(sessions.codexProcesses.isEmpty)
+    }
+
+    @Test mutating func computerUseCanAskTwiceInsideOneCallWithoutAPermissionHook() {
+        send(.preToolUse, Self.computer, id: "one")
+        #expect(lead?.activity == .working(.other))
+        #expect(sessions.codexProcesses == [1])
+        for _ in 0..<2 {
+            wait(3)
+            guard case .asked(let session) = signal(.waiting).first else { return #expect(Bool(false)) }
+            #expect(session.tool == Self.computer)
+            send(.preToolUse, "Bash", id: "two")
+            send(.postToolUse, "Bash", id: "two")
+            #expect(lead?.activity == .asking)
+            #expect(signal(.resolved) == [.answered])
+            #expect(lead?.activity == .working(.other))
+        }
+        send(.postToolUse, Self.computer, id: "one")
+        #expect(sessions.codexProcesses.isEmpty)
+        #expect(signal(.waiting).isEmpty)
+    }
+
+    @Test mutating func aSlowComputerUseCallAloneIsNeverAPermissionRequest() {
+        send(.preToolUse, Self.computer)
+        wait(25)
+        #expect(sessions.receive([], at: now).isEmpty)
+        #expect(lead?.activity == .working(.other))
+        send(.interrupt)
+        #expect(sessions.codexProcesses.isEmpty)
+        #expect(signal(.waiting).isEmpty)
+    }
+
+    @Test mutating func oneStatusChangeCannotCallTwoProjects() {
+        send(.preToolUse, Self.computer)
+        send(.preToolUse, "Bash", session: "b")
+        send(.permissionRequest, "Bash", session: "b")
+        #expect(signal(.waiting).count == 1)
+        #expect(lead?.id == "b")
+        #expect(signal(.waiting).isEmpty)
+        #expect(sessions.sessions.filter { $0.activity == .asking }.count == 1)
+    }
+
+    @Test mutating func aDelayedReviewIsNotMistakenForAHumanApproval() {
+        send(.preToolUse, "Bash")
+        send(.permissionRequest, "Bash")
+        let review = CodexSignal(process: 1, kind: .automatic, time: now - 0.01)
+        wait(6)
+        #expect(sessions.receive([], at: now).isEmpty)
+        wait(4)
+        #expect(sessions.receive([review], at: now).isEmpty)
+        #expect(sessions.codexProcesses.isEmpty)
+        #expect(lead?.activity == .working(.run))
+    }
+
+    @Test mutating func aRequestAlreadyAnsweredInTheSameBatchIsSilent() {
+        send(.preToolUse, Self.computer)
+        send(.permissionRequest, Self.computer, after: 0.01)
+        #expect(lead?.requests.count == 1)
+        let batch = [CodexSignal(process: 1, kind: .waiting, time: now), CodexSignal(process: 1, kind: .resolved, time: now + 1)]
+        wait(5)
+        #expect(sessions.receive(batch, at: now).isEmpty)
+        #expect(sessions.receive(batch, at: now).isEmpty)
+        #expect(lead?.activity == .working(.other))
+        #expect(signal(.waiting).count == 1)
+        #expect(send(.postToolUse, Self.computer) == [.answered])
+        #expect(sessions.codexProcesses.isEmpty)
+    }
+
+    @Test mutating func withNoDiagnosticsOnlyAnExplicitHookCanCall() {
+        send(.preToolUse, "Bash")
+        send(.permissionRequest, "Bash")
+        wait(CodexApproval.patience)
+        #expect(sessions.receive([], at: now).count == 1)
+        #expect(lead?.activity == .asking)
+        #expect(sessions.codexProcesses.isEmpty)
+        #expect(send(.postToolUse, "Bash") == [.answered])
+    }
+
+    @Test mutating func theEndOfAnotherCallOfTheSameToolIsNotAnAnswer() {
+        send(.preToolUse, "Bash", id: "first")
+        send(.preToolUse, "Bash", id: "second")
+        send(.permissionRequest, "Bash")
+        signal(.waiting)
+        send(.postToolUse, "Bash", id: "first")
+        #expect(lead?.activity == .asking)
+        #expect(send(.postToolUse, "Bash", id: "second") == [.answered])
+    }
+
+    @Test mutating func aLateHookCannotBringBackAFinishedCommand() {
+        send(.preToolUse, "Bash")
+        send(.postToolUse, "Bash")
+        var late = AgentMessage(.permissionRequest, session: "a", time: now - 0.03)
+        late.program = .codex
+        late.tool = "Bash"
+        #expect(sessions.receive(late, at: now).isEmpty)
+        #expect(sessions.codexProcesses.isEmpty)
+        #expect(lead?.activity == .thinking)
+    }
+
+    @Test mutating func permissionCanReachTheAppBeforeTheStartOfTheTool() {
+        send(.userPromptSubmit)
+        send(.permissionRequest, "Bash")
+        send(.preToolUse, "Bash", id: "first", after: 0.01)
+        send(.preToolUse, "Bash", id: "second", after: 0.01)
+        signal(.waiting)
+        send(.postToolUse, "Bash", id: "second")
+        #expect(lead?.activity == .asking)
+        #expect(send(.postToolUse, "Bash", id: "first") == [.answered])
+    }
+
     @Test mutating func aWholeTurn() {
         #expect(send(.userPromptSubmit, turn: "1") == [.appeared, .started])
         send(.preModelRequest)
@@ -144,6 +283,7 @@ struct CodexSessionTests {
         send(.userPromptSubmit, turn: "1")
         let start = lead?.turnStarted
         send(.permissionRequest, "Bash")
+        signal(.waiting)
         send(.userPromptSubmit, turn: "1")
         #expect(lead?.activity == .asking)
         #expect(lead?.turnStarted == start)

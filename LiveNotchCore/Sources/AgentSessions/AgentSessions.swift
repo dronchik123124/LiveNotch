@@ -95,7 +95,7 @@ public struct AgentSessions: Equatable, Sendable {
         case .stopFailure where session.activity == .failed && !wasFailed: events.append(.failed(session))
         default: break
         }
-        if session.requests.contains(where: { !requests.contains($0) }) { events.append(.asked(session)) }
+        if session.requests.contains(where: { $0.isVisible && !requests.contains($0) }) { events.append(.asked(session)) }
         if wasAsking, !isAsking { events.append(.answered) }
         return events
     }
@@ -246,5 +246,68 @@ public struct AgentSessions: Equatable, Sendable {
         case .failed: start + max(stay, Self.errorLife + Self.sleeping)
         default: start + max(stay, farewell)
         }
+    }
+}
+
+extension AgentSessions {
+    /// Only while a permission check or a Computer Use call is in flight.
+    public var codexProcesses: Set<Int32> {
+        Set(all.compactMap { session in
+            !session.isAsleep && session.requests.contains { $0.approval != nil } ? session.process : nil
+        })
+    }
+
+    /// Status changes are per process. Prefer the matching permission hook to a tool
+    /// that has been running for a while, and never use one change for two sessions.
+    public mutating func receive(_ signals: [CodexSignal], at time: Double) -> [Event] {
+        let wasAsking = isAsking
+        let before = all.map { $0.requests.filter(\.isVisible) }
+        for signal in signals {
+            var best: (session: Int, request: Int)?
+            var score = (-1, -Double.infinity)
+            for i in all.indices where all[i].process == signal.process && !all[i].isAsleep {
+                for j in all[i].requests.indices {
+                    let request = all[i].requests[j]
+                    guard let approval = request.approval, signal.time > approval.lastSignal,
+                          signal.time >= request.time - CodexApproval.lead else { continue }
+                    all[i].requests[j].approval?.lastSignal = signal.time
+                    guard approval.isWaiting == (signal.kind == .resolved) else { continue }
+                    if signal.kind == .automatic && !approval.hasHook { continue }
+                    let priority = (approval.hasHook ? 1 : 0, -abs(signal.time - request.time))
+                    if priority > score {
+                        best = (i, j)
+                        score = priority
+                    }
+                }
+            }
+            guard let (i, j) = best else { continue }
+            if signal.kind == .waiting {
+                all[i].requests[j].approval?.isWaiting = true
+            } else if CodexApproval.isComputerUse(all[i].requests[j].tool) {
+                all[i].requests[j].approval?.isWaiting = false
+                all[i].requests[j].approval?.hasHook = false
+            } else {
+                all[i].requests.remove(at: j)
+            }
+        }
+        var events: [Event] = []
+        for i in all.indices {
+            // Older versions without diagnostics can still report an explicit permission.
+            for j in all[i].requests.indices {
+                let request = all[i].requests[j]
+                if let approval = request.approval, approval.hasHook, !approval.isWaiting, time - request.time >= CodexApproval.patience {
+                    all[i].requests[j].approval = nil
+                }
+            }
+            let visible = all[i].requests.filter(\.isVisible)
+            if visible.isEmpty != before[i].isEmpty { all[i].since = time }
+            if visible.contains(where: { request in !before[i].contains { $0.time == request.time } }) {
+                all[i].isCardOnly = false
+                all[i].isAsleep = false
+                events.append(.asked(all[i]))
+            }
+        }
+        if wasAsking, !isAsking { events.append(.answered) }
+        return refresh() + events
     }
 }

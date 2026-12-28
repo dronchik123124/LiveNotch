@@ -169,6 +169,8 @@ No accounts, no analytics, no telemetry. Live Notch goes online for two things o
 
 For Agent Sessions the helper passes on the kind of event, the name of the project folder, the name of the tool, the step of the plan, the app the session runs in and a few technical marks, such as the number of the process. Claude Code and Codex also hand it your prompts, commands and file contents. The helper drops them at once: they are not sent to Live Notch, not saved and not logged. The names stay in memory and are gone when Live Notch quits.
 
+During a Codex permission check or a Computer Use call, Live Notch checks recent event names and times for that process in `~/.codex/logs_2.sqlite`. It opens the database read-only to distinguish automatic reviews from requests for your approval. It does not open chat transcripts.
+
 For the limits Live Notch runs the Claude Code and Codex that you have installed and asks them, at most once in a few minutes while you work. They look the numbers up online with their own accounts. It costs no tokens, and Live Notch never sees your keys. You can turn this off.
 
 ## Known limits
@@ -178,7 +180,7 @@ For the limits Live Notch runs the Claude Code and Codex that you have installed
 - **Focus.** The settings have a page for Focus, but macOS does not tell a self-signed app when a Focus turns on. Until there is a build with an Apple certificate, expect nothing from it.
 - **Devices and battery.** macOS has its own warnings for a low battery and for AirPods, and no app can turn them off, so you may see both. Device notices have been tried mostly with made-up devices. On older Macs, where the speaker and the jack are one sound device, wired headphones are not noticed.
 - **Mute key.** While an app records sound, the mute key stays with macOS, because it may mute the microphone.
-- **Agent Sessions.** A session appears with its next event, so after Live Notch starts it may take a moment. A click brings the app to the front, but not the exact tab. A search through files often looks like a command, because that is how Claude Code and Codex report it. You cannot answer a permission request from the island. If Codex reviews permissions by itself, the island may still call you.
+- **Agent Sessions.** A session appears with its next event, so after Live Notch starts it may take a moment. A click brings the app to the front, but not the exact tab. A search through files often looks like a command, because that is how Claude Code and Codex report it. You cannot answer a permission request from the island. Codex can take about ten seconds to report a permission request. Without local diagnostics, the island can miss Computer Use requests or show an automatic review as a request.
 - **Limits.** They need a subscription, Claude Code 2.1.357 or newer and a sign-in in its terminal version. Claude Code has no official way to hand the numbers to another app, so an update may break this.
 
 ## Build from source

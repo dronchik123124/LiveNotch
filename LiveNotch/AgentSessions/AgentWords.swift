@@ -28,6 +28,7 @@ extension AgentSession {
     /// The tool as the person knows it. A tool of a server carries the whole way to it in its name.
     var toolName: String? {
         guard let tool, !hasQuestion else { return nil }
+        if isComputerUse { return "Computer Use" }
         return tool.hasPrefix("mcp__") ? tool.components(separatedBy: "__").last : tool
     }
 
