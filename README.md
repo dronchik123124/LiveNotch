@@ -95,13 +95,13 @@ The warning appears because Apple checks apps only for developers with a paid ac
 Every release shows the SHA-256 of its image. Compare it with the one of your file:
 
 ```sh
-shasum -a 256 ~/Downloads/LiveNotch-1.2.0.dmg
+shasum -a 256 ~/Downloads/LiveNotch-1.2.1.dmg
 ```
 
 The warning comes from a mark that the browser puts on a download, and everything copied from the image gets the same mark. After you have checked the SHA-256, you can take the mark off, but only before you open the image:
 
 ```sh
-xattr -d com.apple.quarantine ~/Downloads/LiveNotch-1.2.0.dmg
+xattr -d com.apple.quarantine ~/Downloads/LiveNotch-1.2.1.dmg
 ```
 
 </details>

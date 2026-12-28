@@ -95,13 +95,13 @@ Live Notch показує все це там, куди ти й так дивиш
 У кожному випуску вказано SHA-256 образу. Порівняй його з тим, що має твій файл:
 
 ```sh
-shasum -a 256 ~/Downloads/LiveNotch-1.2.0.dmg
+shasum -a 256 ~/Downloads/LiveNotch-1.2.1.dmg
 ```
 
 Попередження з'являється через позначку, яку ставить на завантажений файл браузер, і її отримує все, що скопійовано з образу. Перевіривши SHA-256, позначку можна зняти, але лише до того, як відкриєш образ:
 
 ```sh
-xattr -d com.apple.quarantine ~/Downloads/LiveNotch-1.2.0.dmg
+xattr -d com.apple.quarantine ~/Downloads/LiveNotch-1.2.1.dmg
 ```
 
 </details>
