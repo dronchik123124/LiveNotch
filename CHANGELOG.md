@@ -2,6 +2,11 @@
 
 Every version that can be downloaded, the newest first. The numbers follow [semantic versioning](https://semver.org).
 
+## 1.2.1 - 2026-12-28
+
+- Codex: the island no longer calls you when Codex reviews a permission by itself.
+- Codex: a request from Computer Use is shown too, and the call goes away as soon as you answer. A request can take about ten seconds to appear.
+
 ## 1.2.0 - 2026-12-27
 
 - **Updates with one click.** The island tells about a new version. Press Update, and Live Notch downloads it, checks the signature, takes its place and starts again. Update to 1.2.0 by hand once more, from then on it works by itself.
